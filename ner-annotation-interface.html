@@ -1,0 +1,1285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NER Annotation Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #151b2e;
+            --bg-tertiary: #1e2842;
+            --text-primary: #e8edf5;
+            --text-secondary: #a0aec9;
+            --text-muted: #6b7a99;
+            --accent-gold: #f4d03f;
+            --accent-rose: #ff6b9d;
+            --accent-cyan: #4ecdc4;
+            --accent-purple: #a78bfa;
+            --border-color: #2a3654;
+            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Crimson Pro', serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* Background decoration */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%;
+            right: -20%;
+            width: 80%;
+            height: 120%;
+            background: radial-gradient(circle at center, rgba(78, 205, 196, 0.08) 0%, transparent 70%);
+            pointer-events: none;
+            z-index: 0;
+            animation: float 20s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) rotate(0deg); }
+            50% { transform: translateY(-30px) rotate(5deg); }
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            margin-bottom: 3rem;
+            animation: slideDown 0.6s ease-out;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        h1 {
+            font-size: 3.5rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            margin-bottom: 0.5rem;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+        }
+
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 380px;
+            gap: 2rem;
+            animation: fadeIn 0.8s ease-out 0.2s both;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .annotation-panel {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: var(--shadow-lg);
+            transition: all 0.3s ease;
+        }
+
+        .annotation-panel:hover {
+            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
+            transform: translateY(-2px);
+        }
+
+        .text-display {
+            background: var(--bg-tertiary);
+            border-radius: 8px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            border-left: 4px solid var(--accent-cyan);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .text-display::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            opacity: 0.3;
+        }
+
+        .text-content {
+            font-size: 1.3rem;
+            line-height: 1.8;
+            color: var(--text-primary);
+            user-select: none;
+            letter-spacing: 0.01em;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 2px 0;
+            margin: 0 2px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-radius: 3px;
+            position: relative;
+        }
+
+        .word:hover:not(.tagged-PER):not(.tagged-ORG):not(.tagged-LOC):not(.tagged-MISC) {
+            background: rgba(78, 205, 196, 0.15);
+            transform: translateY(-1px);
+        }
+
+        .word.selected {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            padding: 2px 6px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(78, 205, 196, 0.3);
+        }
+
+        .word.tagged-PER,
+        .word.tagged-ORG,
+        .word.tagged-LOC,
+        .word.tagged-MISC {
+            cursor: pointer;
+        }
+
+        .word.tagged-PER:hover,
+        .word.tagged-ORG:hover,
+        .word.tagged-LOC:hover,
+        .word.tagged-MISC:hover {
+            opacity: 0.8;
+            transform: translateY(-1px);
+        }
+
+        .word.tagged-PER {
+            background: var(--accent-gold);
+            color: var(--bg-primary);
+            padding: 4px 8px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(244, 208, 63, 0.3);
+        }
+
+        .word.tagged-PER::after {
+            content: 'PER';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--accent-gold);
+            padding: 2px 6px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .word.tagged-PER:hover::after {
+            opacity: 1;
+        }
+
+        .word.tagged-ORG {
+            background: var(--accent-purple);
+            color: var(--bg-primary);
+            padding: 4px 8px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(167, 139, 250, 0.3);
+        }
+
+        .word.tagged-ORG::after {
+            content: 'ORG';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--accent-purple);
+            padding: 2px 6px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .word.tagged-ORG:hover::after {
+            opacity: 1;
+        }
+
+        .word.tagged-LOC {
+            background: var(--accent-cyan);
+            color: var(--bg-primary);
+            padding: 4px 8px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(78, 205, 196, 0.3);
+        }
+
+        .word.tagged-LOC::after {
+            content: 'LOC';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--accent-cyan);
+            padding: 2px 6px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .word.tagged-LOC:hover::after {
+            opacity: 1;
+        }
+
+        .word.tagged-MISC {
+            background: var(--accent-rose);
+            color: var(--bg-primary);
+            padding: 4px 8px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+            position: relative;
+            box-shadow: 0 2px 8px rgba(255, 107, 157, 0.3);
+        }
+
+        .word.tagged-MISC::after {
+            content: 'MISC';
+            position: absolute;
+            top: -18px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.65rem;
+            font-family: 'IBM Plex Mono', monospace;
+            background: var(--accent-rose);
+            padding: 2px 6px;
+            border-radius: 3px;
+            opacity: 0;
+            transition: opacity 0.2s;
+            white-space: nowrap;
+        }
+
+        .word.tagged-MISC:hover::after {
+            opacity: 1;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-title {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .entity-tags {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.75rem;
+        }
+
+        .tag-button {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            color: var(--text-primary);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tag-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+
+        .tag-button:hover {
+            transform: translateX(4px);
+            border-color: currentColor;
+            box-shadow: var(--shadow-md);
+        }
+
+        .tag-button.active {
+            border-color: currentColor;
+            box-shadow: 0 0 20px currentColor;
+            transform: scale(1.03);
+        }
+
+        .tag-button.active::before {
+            width: 100%;
+            opacity: 0.15;
+        }
+
+        .tag-PER {
+            color: var(--accent-gold);
+        }
+        .tag-PER::before {
+            background: var(--accent-gold);
+        }
+
+        .tag-ORG {
+            color: var(--accent-purple);
+        }
+        .tag-ORG::before {
+            background: var(--accent-purple);
+        }
+
+        .tag-LOC {
+            color: var(--accent-cyan);
+        }
+        .tag-LOC::before {
+            background: var(--accent-cyan);
+        }
+
+        .tag-MISC {
+            color: var(--accent-rose);
+        }
+        .tag-MISC::before {
+            background: var(--accent-rose);
+        }
+
+        .tag-icon {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .control-button {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .control-button:hover {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: var(--bg-primary);
+            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
+            transform: translateY(-2px);
+        }
+
+        .control-button.secondary {
+            background: transparent;
+        }
+
+        .control-button.secondary:hover {
+            background: var(--accent-rose);
+            border-color: var(--accent-rose);
+        }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-item {
+            background: var(--bg-tertiary);
+            padding: 1rem;
+            border-radius: 8px;
+            border-left: 3px solid;
+        }
+
+        .stat-item.stat-PER {
+            border-left-color: var(--accent-gold);
+        }
+
+        .stat-item.stat-ORG {
+            border-left-color: var(--accent-purple);
+        }
+
+        .stat-item.stat-LOC {
+            border-left-color: var(--accent-cyan);
+        }
+
+        .stat-item.stat-MISC {
+            border-left-color: var(--accent-rose);
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 700;
+            line-height: 1;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+        }
+
+        .annotations-list {
+            max-height: 300px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .annotations-list::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .annotations-list::-webkit-scrollbar-track {
+            background: var(--bg-tertiary);
+            border-radius: 4px;
+        }
+
+        .annotations-list::-webkit-scrollbar-thumb {
+            background: var(--border-color);
+            border-radius: 4px;
+        }
+
+        .annotations-list::-webkit-scrollbar-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        .annotation-item {
+            background: var(--bg-tertiary);
+            padding: 0.75rem;
+            border-radius: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-left: 3px solid;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .annotation-item.item-PER {
+            border-left-color: var(--accent-gold);
+        }
+
+        .annotation-item.item-ORG {
+            border-left-color: var(--accent-purple);
+        }
+
+        .annotation-item.item-LOC {
+            border-left-color: var(--accent-cyan);
+        }
+
+        .annotation-item.item-MISC {
+            border-left-color: var(--accent-rose);
+        }
+
+        .annotation-text {
+            font-weight: 600;
+            flex: 1;
+        }
+
+        .annotation-tag {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.75rem;
+            padding: 0.25rem 0.5rem;
+            border-radius: 4px;
+            background: rgba(255, 255, 255, 0.1);
+            margin: 0 0.5rem;
+        }
+
+        .remove-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent-rose);
+            cursor: pointer;
+            font-size: 1.2rem;
+            padding: 0.25rem;
+            opacity: 0.6;
+            transition: opacity 0.2s;
+        }
+
+        .remove-btn:hover {
+            opacity: 1;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .nav-button {
+            flex: 1;
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+        }
+
+        .nav-button:hover:not(:disabled) {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        .nav-button:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .record-info {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            padding: 0.75rem;
+            background: var(--bg-tertiary);
+            border-radius: 6px;
+        }
+
+        .file-upload-section {
+            background: var(--bg-secondary);
+            border: 2px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-section:hover {
+            border-color: var(--accent-cyan);
+            background: var(--bg-tertiary);
+        }
+
+        .file-upload-section.drag-over {
+            border-color: var(--accent-cyan);
+            background: rgba(78, 205, 196, 0.1);
+            transform: scale(1.02);
+        }
+
+        .upload-label {
+            font-family: 'IBM Plex Mono', monospace;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+            display: block;
+        }
+
+        .upload-button {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: 'Crimson Pro', serif;
+            font-size: 1rem;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            display: inline-block;
+        }
+
+        .upload-button:hover {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: var(--bg-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
+        }
+
+        #fileInput {
+            display: none;
+        }
+
+        .file-info {
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .file-info.loaded {
+            color: var(--accent-cyan);
+            font-weight: 600;
+        }
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="subtitle">Linguistic Intelligence</div>
+            <h1>NER Annotation Studio</h1>
+        </header>
+
+        <div class="main-grid">
+            <div class="annotation-panel">
+                <div class="file-upload-section" id="uploadSection">
+                    <div class="upload-label">Load Annotations</div>
+                    <label for="fileInput" class="upload-button">
+                        📁 Choose JSON File
+                    </label>
+                    <input type="file" id="fileInput" accept=".json">
+                    <div class="file-info" id="fileInfo">
+                        Drop a JSON file here or click to browse
+                    </div>
+                </div>
+
+                <div class="card" style="margin-bottom: 1.5rem;">
+                    <div class="card-title">Select Entity Type</div>
+                    <div class="entity-tags">
+                        <button class="tag-button tag-PER" data-tag="PER">
+                            <span class="tag-icon">👤</span>
+                            <span>Person</span>
+                        </button>
+                        <button class="tag-button tag-ORG" data-tag="ORG">
+                            <span class="tag-icon">🏢</span>
+                            <span>Organization</span>
+                        </button>
+                        <button class="tag-button tag-LOC" data-tag="LOC">
+                            <span class="tag-icon">📍</span>
+                            <span>Location</span>
+                        </button>
+                        <button class="tag-button tag-MISC" data-tag="MISC">
+                            <span class="tag-icon">✦</span>
+                            <span>Miscellaneous</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-display">
+                    <div class="text-content" id="textContent"></div>
+                </div>
+
+                <div class="controls">
+                    <button class="control-button" id="applyTagBtn" style="display: none; background: var(--accent-cyan); border-color: var(--accent-cyan); color: var(--bg-primary);">
+                        Apply Tag (or press Enter)
+                    </button>
+                    <div class="nav-buttons">
+                        <button class="nav-button" id="prevBtn">← Previous</button>
+                        <button class="nav-button" id="nextBtn">Next →</button>
+                    </div>
+                    <div class="record-info" id="recordInfo">Record 1 of 6</div>
+                    <button class="control-button" id="exportBtn">Export Annotations</button>
+                    <button class="control-button secondary" id="clearBtn">Clear Current</button>
+                </div>
+            </div>
+
+            <div class="sidebar">
+                <div class="card">
+                    <div class="card-title">How to Annotate</div>
+                    <div style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
+                        <p style="margin-bottom: 0.75rem;"><strong>1.</strong> Click an entity type above the text</p>
+                        <p style="margin-bottom: 0.75rem;"><strong>2.</strong> Click word(s) in text to select</p>
+                        <p style="margin-bottom: 0.75rem;"><strong>3.</strong> Click "Apply Tag" or press <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 3px;">Enter</code></p>
+                        <p style="margin-bottom: 0.75rem;"><strong>Remove:</strong> Click tagged word to remove</p>
+                        <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Words must be contiguous (next to each other)</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Statistics</div>
+                    <div class="stats">
+                        <div class="stat-item stat-PER">
+                            <div class="stat-value" id="statPER">0</div>
+                            <div class="stat-label">Person</div>
+                        </div>
+                        <div class="stat-item stat-ORG">
+                            <div class="stat-value" id="statORG">0</div>
+                            <div class="stat-label">Organization</div>
+                        </div>
+                        <div class="stat-item stat-LOC">
+                            <div class="stat-value" id="statLOC">0</div>
+                            <div class="stat-label">Location</div>
+                        </div>
+                        <div class="stat-item stat-MISC">
+                            <div class="stat-value" id="statMISC">0</div>
+                            <div class="stat-label">Miscellaneous</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Current Annotations</div>
+                    <div class="annotations-list" id="annotationsList"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Sample data from the uploaded image
+        const data = [
+            {
+                hash: "96ce0c2dc",
+                text: "hey facebook set my status uh to available",
+                entities: [['facebook', 'ORG']]
+            },
+            {
+                hash: "f3d12b16c",
+                text: "send text message to wolfgang hey uncle wolfga",
+                entities: [['wolfgang', 'PER'], ['wolfga', 'PER']]
+            },
+            {
+                hash: "9859c9abt",
+                text: "text john i am sorry about your loss",
+                entities: [['john', 'PER']]
+            },
+            {
+                hash: "8c0b3790c",
+                text: "send a text message to caroleen",
+                entities: [['caroleen', 'PER']]
+            },
+            {
+                hash: "0d00dd3d",
+                text: "hey facebook turn on notification for google",
+                entities: [['facebook', 'ORG'], ['google', 'ORG']]
+            },
+            {
+                hash: "cb20684c",
+                text: "i can tag the place in my instagram stories show",
+                entities: [['instagram', 'ORG']]
+            }
+        ];
+
+        let currentIndex = 0;
+        let selectedWords = [];
+        let selectedTag = null;
+        let wordAnnotations = {}; // Maps record index -> word index -> tag
+
+        const textContent = document.getElementById('textContent');
+        const annotationsList = document.getElementById('annotationsList');
+        const tagButtons = document.querySelectorAll('.tag-button');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const exportBtn = document.getElementById('exportBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const recordInfo = document.getElementById('recordInfo');
+        const fileInput = document.getElementById('fileInput');
+        const uploadSection = document.getElementById('uploadSection');
+        const fileInfo = document.getElementById('fileInfo');
+        const applyTagBtn = document.getElementById('applyTagBtn');
+
+        // Apply tag button click
+        applyTagBtn.addEventListener('click', applyTag);
+
+        // File upload handlers
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        uploadSection.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadSection.classList.add('drag-over');
+        });
+
+        uploadSection.addEventListener('dragleave', () => {
+            uploadSection.classList.remove('drag-over');
+        });
+
+        uploadSection.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadSection.classList.remove('drag-over');
+            const file = e.dataTransfer.files[0];
+            if (file && file.type === 'application/json') {
+                loadJSONFile(file);
+            } else {
+                alert('Please upload a valid JSON file');
+            }
+        });
+
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) {
+                loadJSONFile(file);
+            }
+        }
+
+        function loadJSONFile(file) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const jsonData = JSON.parse(e.target.result);
+                    
+                    // Validate JSON structure
+                    if (!Array.isArray(jsonData) || jsonData.length === 0) {
+                        throw new Error('Invalid JSON format. Expected an array of records.');
+                    }
+
+                    // Load the data
+                    data.length = 0;
+                    data.push(...jsonData);
+                    
+                    // Re-initialize annotations
+                    currentIndex = 0;
+                    selectedWords = [];
+                    selectedTag = null;
+                    wordAnnotations = {};
+                    initializeAnnotations();
+                    renderText();
+                    
+                    fileInfo.textContent = `✓ Loaded ${data.length} records from ${file.name}`;
+                    fileInfo.classList.add('loaded');
+                    
+                    setTimeout(() => {
+                        fileInfo.classList.remove('loaded');
+                        fileInfo.textContent = 'Drop a JSON file here or click to browse';
+                    }, 3000);
+                } catch (error) {
+                    alert('Error loading JSON file: ' + error.message);
+                    console.error(error);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        // Initialize word-level annotations from pre-annotated data
+        function initializeAnnotations() {
+            data.forEach((item, recordIdx) => {
+                wordAnnotations[recordIdx] = {};
+                const words = item.text.split(' ').map(w => w.replace(/[.,!?;:]$/, '').toLowerCase());
+                
+                item.entities.forEach(([entityText, tag]) => {
+                    const entityWords = entityText.toLowerCase().split(' ');
+                    
+                    // Find where this entity starts in the text
+                    for (let i = 0; i <= words.length - entityWords.length; i++) {
+                        let match = true;
+                        for (let j = 0; j < entityWords.length; j++) {
+                            if (words[i + j] !== entityWords[j]) {
+                                match = false;
+                                break;
+                            }
+                        }
+                        if (match) {
+                            // Tag all words in this entity
+                            for (let j = 0; j < entityWords.length; j++) {
+                                wordAnnotations[recordIdx][i + j] = tag;
+                            }
+                            break;
+                        }
+                    }
+                });
+            });
+        }
+
+        function renderText() {
+            const words = data[currentIndex].text.split(' ');
+            textContent.innerHTML = words.map((word, idx) => {
+                const tag = wordAnnotations[currentIndex][idx];
+                const taggedClass = tag ? `tagged-${tag}` : '';
+                const selectedClass = selectedWords.includes(idx) ? 'selected' : '';
+                return `<span class="word ${taggedClass} ${selectedClass}" data-idx="${idx}">${word}</span>`;
+            }).join(' ');
+
+            // Add click handlers - remove old listeners first
+            const wordElements = document.querySelectorAll('.word');
+            wordElements.forEach(word => {
+                // Clone and replace to remove old listeners
+                const newWord = word.cloneNode(true);
+                word.parentNode.replaceChild(newWord, word);
+            });
+            
+            // Add new listeners
+            document.querySelectorAll('.word').forEach(word => {
+                word.addEventListener('click', handleWordClick);
+            });
+
+            updateAnnotationsList();
+            updateStats();
+            updateNavigation();
+        }
+
+        function handleWordClick(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            
+            const idx = parseInt(this.dataset.idx);
+            const currentTag = wordAnnotations[currentIndex][idx];
+
+            console.log('Word clicked:', idx, 'Current tag:', currentTag, 'Selected tag:', selectedTag);
+
+            // If word already has a tag, clicking it removes the tag
+            if (currentTag) {
+                if (confirm(`Remove ${currentTag} tag from this word?`)) {
+                    delete wordAnnotations[currentIndex][idx];
+                    renderText();
+                }
+                return;
+            }
+
+            // If no tag selected, prompt user
+            if (!selectedTag) {
+                alert('Please select an entity type first (Person, Organization, Location, or Miscellaneous)!');
+                return;
+            }
+
+            // Toggle selection for multi-word entities
+            if (selectedWords.includes(idx)) {
+                selectedWords = selectedWords.filter(i => i !== idx);
+            } else {
+                selectedWords.push(idx);
+                selectedWords.sort((a, b) => a - b);
+            }
+
+            console.log('Selected words:', selectedWords);
+
+            // Check if selected words are contiguous
+            if (selectedWords.length > 1) {
+                const isContiguous = selectedWords.every((val, i, arr) => 
+                    i === 0 || val === arr[i - 1] + 1
+                );
+
+                if (!isContiguous) {
+                    alert('Please select contiguous words only!');
+                    selectedWords = [];
+                    renderText();
+                    return;
+                }
+            }
+
+            // Render to show selection
+            renderText();
+            
+            // Show apply button if words are selected
+            if (selectedWords.length > 0) {
+                applyTagBtn.style.display = 'block';
+                applyTagBtn.textContent = `Apply ${selectedTag} to ${selectedWords.length} word${selectedWords.length > 1 ? 's' : ''} (or press Enter)`;
+            }
+        }
+
+        // Apply tag to selected words
+        function applyTag() {
+            if (selectedWords.length === 0) {
+                alert('Please select at least one word first!');
+                return;
+            }
+            
+            if (!selectedTag) {
+                alert('Please select an entity type first!');
+                return;
+            }
+
+            console.log('Applying tag:', selectedTag, 'to words:', selectedWords);
+
+            selectedWords.forEach(idx => {
+                wordAnnotations[currentIndex][idx] = selectedTag;
+            });
+
+            selectedWords = [];
+            applyTagBtn.style.display = 'none';
+            renderText();
+            
+            // Keep the tag selected for next annotation
+            // selectedTag = null;
+            // tagButtons.forEach(btn => btn.classList.remove('active'));
+        }
+
+        function updateAnnotationsList() {
+            const annotations = getAnnotationsForCurrentRecord();
+            annotationsList.innerHTML = annotations.map((ann, idx) => `
+                <div class="annotation-item item-${ann.tag}">
+                    <span class="annotation-text">${ann.text}</span>
+                    <span class="annotation-tag">${ann.tag}</span>
+                    <button class="remove-btn" onclick="removeAnnotation(${ann.startIdx}, ${ann.endIdx})">×</button>
+                </div>
+            `).join('');
+        }
+
+        function getAnnotationsForCurrentRecord() {
+            const words = data[currentIndex].text.split(' ');
+            const annotations = [];
+            let i = 0;
+
+            while (i < words.length) {
+                if (wordAnnotations[currentIndex][i]) {
+                    const tag = wordAnnotations[currentIndex][i];
+                    const startIdx = i;
+                    const entityWords = [];
+
+                    // Collect contiguous words with the same tag
+                    while (i < words.length && wordAnnotations[currentIndex][i] === tag) {
+                        entityWords.push(words[i].replace(/[.,!?;:]$/, ''));
+                        i++;
+                    }
+
+                    annotations.push({
+                        text: entityWords.join(' '),
+                        tag: tag,
+                        startIdx: startIdx,
+                        endIdx: i - 1
+                    });
+                } else {
+                    i++;
+                }
+            }
+
+            return annotations;
+        }
+
+        function removeAnnotation(startIdx, endIdx) {
+            for (let i = startIdx; i <= endIdx; i++) {
+                delete wordAnnotations[currentIndex][i];
+            }
+            renderText();
+        }
+
+        function updateStats() {
+            const stats = { PER: 0, ORG: 0, LOC: 0, MISC: 0 };
+            
+            Object.keys(wordAnnotations).forEach(recordIdx => {
+                const recordAnnotations = getAnnotationsForRecord(parseInt(recordIdx));
+                recordAnnotations.forEach(ann => {
+                    stats[ann.tag] = (stats[ann.tag] || 0) + 1;
+                });
+            });
+
+            document.getElementById('statPER').textContent = stats.PER;
+            document.getElementById('statORG').textContent = stats.ORG;
+            document.getElementById('statLOC').textContent = stats.LOC;
+            document.getElementById('statMISC').textContent = stats.MISC;
+        }
+
+        function getAnnotationsForRecord(recordIdx) {
+            const words = data[recordIdx].text.split(' ');
+            const annotations = [];
+            let i = 0;
+
+            while (i < words.length) {
+                if (wordAnnotations[recordIdx][i]) {
+                    const tag = wordAnnotations[recordIdx][i];
+                    const entityWords = [];
+
+                    while (i < words.length && wordAnnotations[recordIdx][i] === tag) {
+                        entityWords.push(words[i].replace(/[.,!?;:]$/, ''));
+                        i++;
+                    }
+
+                    annotations.push({
+                        text: entityWords.join(' '),
+                        tag: tag
+                    });
+                } else {
+                    i++;
+                }
+            }
+
+            return annotations;
+        }
+
+        function updateNavigation() {
+            prevBtn.disabled = currentIndex === 0;
+            nextBtn.disabled = currentIndex === data.length - 1;
+            recordInfo.textContent = `Record ${currentIndex + 1} of ${data.length}`;
+        }
+
+        tagButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const wasActive = btn.classList.contains('active');
+                tagButtons.forEach(b => b.classList.remove('active'));
+                
+                if (wasActive) {
+                    selectedTag = null;
+                } else {
+                    btn.classList.add('active');
+                    selectedTag = btn.dataset.tag;
+                }
+            });
+        });
+
+        // Add keyboard shortcut to apply tag
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && selectedWords.length > 0 && selectedTag) {
+                applyTag();
+            } else if (e.key === 'Escape') {
+                selectedWords = [];
+                selectedTag = null;
+                tagButtons.forEach(btn => btn.classList.remove('active'));
+                renderText();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentIndex > 0) {
+                currentIndex--;
+                selectedWords = [];
+                selectedTag = null;
+                tagButtons.forEach(btn => btn.classList.remove('active'));
+                renderText();
+            }
+        });
+
+        nextBtn.addEventListener('click', () => {
+            if (currentIndex < data.length - 1) {
+                currentIndex++;
+                selectedWords = [];
+                selectedTag = null;
+                tagButtons.forEach(btn => btn.classList.remove('active'));
+                renderText();
+            }
+        });
+
+        clearBtn.addEventListener('click', () => {
+            if (confirm('Clear all annotations for this record?')) {
+                wordAnnotations[currentIndex] = {};
+                selectedWords = [];
+                selectedTag = null;
+                tagButtons.forEach(btn => btn.classList.remove('active'));
+                renderText();
+            }
+        });
+
+        exportBtn.addEventListener('click', () => {
+            const output = data.map((item, idx) => {
+                const annotations = getAnnotationsForRecord(idx);
+                return {
+                    hash: item.hash,
+                    text: item.text,
+                    entities: annotations.map(a => [a.text, a.tag])
+                };
+            });
+
+            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
+            const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `ner_annotations_${timestamp}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            
+            // Show feedback
+            const originalText = exportBtn.textContent;
+            exportBtn.textContent = '✓ Exported!';
+            exportBtn.style.background = 'var(--accent-cyan)';
+            exportBtn.style.color = 'var(--bg-primary)';
+            
+            setTimeout(() => {
+                exportBtn.textContent = originalText;
+                exportBtn.style.background = '';
+                exportBtn.style.color = '';
+            }, 2000);
+        });
+
+        // Initialize
+        initializeAnnotations();
+        renderText();
+    </script>
+</body>
+</html>
