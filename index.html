@@ -14,31 +14,27 @@
             --text-primary: #e8edf5;
             --text-secondary: #a0aec9;
             --text-muted: #6b7a99;
-            --accent-gold: #f4d03f;
-            --accent-rose: #ff6b9d;
             --accent-cyan: #4ecdc4;
             --accent-purple: #a78bfa;
+            --accent-rose: #ff6b9d;
+            --accent-warn: #f4d03f;
             --border-color: #2a3654;
-            --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
             --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.4);
             --shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.5);
+            --mono: 'IBM Plex Mono', ui-monospace, monospace;
+            --serif: 'Crimson Pro', Georgia, serif;
         }
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
 
         body {
-            font-family: 'Crimson Pro', serif;
+            font-family: var(--serif);
             background: var(--bg-primary);
             color: var(--text-primary);
             line-height: 1.6;
             overflow-x: hidden;
         }
 
-        /* Background decoration */
         body::before {
             content: '';
             position: fixed;
@@ -49,12 +45,6 @@
             background: radial-gradient(circle at center, rgba(78, 205, 196, 0.08) 0%, transparent 70%);
             pointer-events: none;
             z-index: 0;
-            animation: float 20s ease-in-out infinite;
-        }
-
-        @keyframes float {
-            0%, 100% { transform: translateY(0) rotate(0deg); }
-            50% { transform: translateY(-30px) rotate(5deg); }
         }
 
         .container {
@@ -65,21 +55,7 @@
             z-index: 1;
         }
 
-        header {
-            margin-bottom: 3rem;
-            animation: slideDown 0.6s ease-out;
-        }
-
-        @keyframes slideDown {
-            from {
-                opacity: 0;
-                transform: translateY(-20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
-        }
+        header { margin-bottom: 2.5rem; }
 
         h1 {
             font-size: 3.5rem;
@@ -93,7 +69,7 @@
         }
 
         .subtitle {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--mono);
             font-size: 0.9rem;
             color: var(--text-muted);
             letter-spacing: 0.1em;
@@ -102,20 +78,8 @@
 
         .main-grid {
             display: grid;
-            grid-template-columns: 1fr 380px;
+            grid-template-columns: minmax(0, 1fr) 380px;
             gap: 2rem;
-            animation: fadeIn 0.8s ease-out 0.2s both;
-        }
-
-        @keyframes fadeIn {
-            from {
-                opacity: 0;
-                transform: translateY(20px);
-            }
-            to {
-                opacity: 1;
-                transform: translateY(0);
-            }
         }
 
         .annotation-panel {
@@ -124,209 +88,6 @@
             border-radius: 12px;
             padding: 2rem;
             box-shadow: var(--shadow-lg);
-            transition: all 0.3s ease;
-        }
-
-        .annotation-panel:hover {
-            box-shadow: 0 16px 50px rgba(0, 0, 0, 0.6);
-            transform: translateY(-2px);
-        }
-
-        .text-display {
-            background: var(--bg-tertiary);
-            border-radius: 8px;
-            padding: 2rem;
-            margin-bottom: 2rem;
-            border-left: 4px solid var(--accent-cyan);
-            position: relative;
-            overflow: hidden;
-        }
-
-        .text-display::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            right: 0;
-            height: 1px;
-            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
-            opacity: 0.3;
-        }
-
-        .text-content {
-            font-size: 1.3rem;
-            line-height: 1.8;
-            color: var(--text-primary);
-            user-select: none;
-            letter-spacing: 0.01em;
-        }
-
-        .word {
-            display: inline-block;
-            padding: 2px 0;
-            margin: 0 2px;
-            cursor: pointer;
-            transition: all 0.2s ease;
-            border-radius: 3px;
-            position: relative;
-        }
-
-        .word:hover:not(.tagged-PER):not(.tagged-ORG):not(.tagged-LOC):not(.tagged-MISC) {
-            background: rgba(78, 205, 196, 0.15);
-            transform: translateY(-1px);
-        }
-
-        .word.selected {
-            background: var(--accent-cyan);
-            color: var(--bg-primary);
-            padding: 2px 6px;
-            font-weight: 600;
-            box-shadow: 0 2px 8px rgba(78, 205, 196, 0.3);
-        }
-
-        .word.tagged-PER,
-        .word.tagged-ORG,
-        .word.tagged-LOC,
-        .word.tagged-MISC {
-            cursor: pointer;
-        }
-
-        .word.tagged-PER:hover,
-        .word.tagged-ORG:hover,
-        .word.tagged-LOC:hover,
-        .word.tagged-MISC:hover {
-            opacity: 0.8;
-            transform: translateY(-1px);
-        }
-
-        .word.tagged-PER {
-            background: var(--accent-gold);
-            color: var(--bg-primary);
-            padding: 4px 8px;
-            margin: 0 2px;
-            border-radius: 4px;
-            font-weight: 600;
-            position: relative;
-            box-shadow: 0 2px 8px rgba(244, 208, 63, 0.3);
-        }
-
-        .word.tagged-PER::after {
-            content: 'PER';
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.65rem;
-            font-family: 'IBM Plex Mono', monospace;
-            background: var(--accent-gold);
-            padding: 2px 6px;
-            border-radius: 3px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            white-space: nowrap;
-        }
-
-        .word.tagged-PER:hover::after {
-            opacity: 1;
-        }
-
-        .word.tagged-ORG {
-            background: var(--accent-purple);
-            color: var(--bg-primary);
-            padding: 4px 8px;
-            margin: 0 2px;
-            border-radius: 4px;
-            font-weight: 600;
-            position: relative;
-            box-shadow: 0 2px 8px rgba(167, 139, 250, 0.3);
-        }
-
-        .word.tagged-ORG::after {
-            content: 'ORG';
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.65rem;
-            font-family: 'IBM Plex Mono', monospace;
-            background: var(--accent-purple);
-            padding: 2px 6px;
-            border-radius: 3px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            white-space: nowrap;
-        }
-
-        .word.tagged-ORG:hover::after {
-            opacity: 1;
-        }
-
-        .word.tagged-LOC {
-            background: var(--accent-cyan);
-            color: var(--bg-primary);
-            padding: 4px 8px;
-            margin: 0 2px;
-            border-radius: 4px;
-            font-weight: 600;
-            position: relative;
-            box-shadow: 0 2px 8px rgba(78, 205, 196, 0.3);
-        }
-
-        .word.tagged-LOC::after {
-            content: 'LOC';
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.65rem;
-            font-family: 'IBM Plex Mono', monospace;
-            background: var(--accent-cyan);
-            padding: 2px 6px;
-            border-radius: 3px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            white-space: nowrap;
-        }
-
-        .word.tagged-LOC:hover::after {
-            opacity: 1;
-        }
-
-        .word.tagged-MISC {
-            background: var(--accent-rose);
-            color: var(--bg-primary);
-            padding: 4px 8px;
-            margin: 0 2px;
-            border-radius: 4px;
-            font-weight: 600;
-            position: relative;
-            box-shadow: 0 2px 8px rgba(255, 107, 157, 0.3);
-        }
-
-        .word.tagged-MISC::after {
-            content: 'MISC';
-            position: absolute;
-            top: -18px;
-            left: 50%;
-            transform: translateX(-50%);
-            font-size: 0.65rem;
-            font-family: 'IBM Plex Mono', monospace;
-            background: var(--accent-rose);
-            padding: 2px 6px;
-            border-radius: 3px;
-            opacity: 0;
-            transition: opacity 0.2s;
-            white-space: nowrap;
-        }
-
-        .word.tagged-MISC:hover::after {
-            opacity: 1;
-        }
-
-        .sidebar {
-            display: flex;
-            flex-direction: column;
-            gap: 1.5rem;
         }
 
         .card {
@@ -338,7 +99,7 @@
         }
 
         .card-title {
-            font-family: 'IBM Plex Mono', monospace;
+            font-family: var(--mono);
             font-size: 0.85rem;
             text-transform: uppercase;
             letter-spacing: 0.1em;
@@ -347,380 +108,332 @@
             font-weight: 500;
         }
 
+        /* ---------- Setup: labels + file ---------- */
+        .setup {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .setup-box {
+            background: var(--bg-tertiary);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1.25rem;
+        }
+
+        .step {
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            display: block;
+        }
+
+        .label-input-row { display: flex; gap: 0.5rem; }
+
+        input[type="text"], input[type="number"], select {
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 6px;
+            padding: 0.55rem 0.75rem;
+            font-family: var(--mono);
+            font-size: 0.9rem;
+            min-width: 0;
+        }
+
+        input[type="text"] { flex: 1; }
+        input:focus, select:focus { outline: 2px solid var(--accent-cyan); outline-offset: 0; }
+
+        .hint {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 0.6rem;
+            line-height: 1.45;
+        }
+
+        .hint code, .help code, kbd {
+            font-family: var(--mono);
+            font-size: 0.8em;
+            background: var(--bg-primary);
+            padding: 1px 5px;
+            border-radius: 3px;
+            color: var(--text-secondary);
+        }
+
+        .btn {
+            background: var(--bg-tertiary);
+            border: 2px solid var(--border-color);
+            color: var(--text-primary);
+            padding: 0.55rem 1rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-family: var(--serif);
+            font-size: 1rem;
+            font-weight: 600;
+            transition: background 0.2s, border-color 0.2s, color 0.2s;
+            white-space: nowrap;
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--accent-cyan);
+            border-color: var(--accent-cyan);
+            color: var(--bg-primary);
+        }
+
+        .btn:disabled { opacity: 0.35; cursor: not-allowed; }
+        .btn.primary { background: var(--accent-cyan); border-color: var(--accent-cyan); color: var(--bg-primary); }
+        .btn.danger:hover:not(:disabled) { background: var(--accent-rose); border-color: var(--accent-rose); }
+        .btn.small { padding: 0.3rem 0.7rem; font-size: 0.9rem; }
+
+        .drop-zone {
+            border: 2px dashed var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            text-align: center;
+            transition: border-color 0.2s, background 0.2s;
+        }
+
+        .drop-zone.drag-over { border-color: var(--accent-cyan); background: rgba(78, 205, 196, 0.1); }
+        #fileInput { display: none; }
+
+        .column-row {
+            display: none;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            margin-top: 0.75rem;
+            font-family: var(--mono);
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+        .column-row.visible { display: flex; }
+        .column-row label { display: flex; align-items: center; gap: 0.4rem; }
+        .column-row select { font-size: 0.8rem; padding: 0.3rem 0.5rem; max-width: 160px; }
+
+        /* ---------- Notices ---------- */
+        #notices { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 1.25rem; }
+        #notices:empty { display: none; }
+
+        .notice {
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            border-left: 4px solid var(--accent-cyan);
+            background: rgba(78, 205, 196, 0.08);
+        }
+        .notice.warn { border-left-color: var(--accent-warn); background: rgba(244, 208, 63, 0.08); }
+        .notice.error { border-left-color: var(--accent-rose); background: rgba(255, 107, 157, 0.08); }
+        .notice .msg { flex: 1; min-width: 200px; }
+        .notice .close { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.2rem; }
+
+        /* ---------- Label buttons ---------- */
         .entity-tags {
             display: grid;
-            grid-template-columns: repeat(2, 1fr);
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
             gap: 0.75rem;
         }
 
         .tag-button {
+            --c: var(--accent-cyan);
             background: var(--bg-tertiary);
             border: 2px solid var(--border-color);
-            padding: 0.75rem 1rem;
+            border-left: 6px solid var(--c);
+            padding: 0.6rem 0.9rem;
             border-radius: 8px;
             cursor: pointer;
-            transition: all 0.3s ease;
             display: flex;
             align-items: center;
-            justify-content: center;
-            gap: 0.5rem;
-            font-family: 'Crimson Pro', serif;
-            font-size: 1rem;
-            color: var(--text-primary);
-            position: relative;
+            gap: 0.6rem;
+            font-family: var(--serif);
+            font-size: 1.05rem;
+            font-weight: 600;
+            color: var(--c);
+            transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+            text-align: left;
             overflow: hidden;
         }
 
-        .tag-button::before {
-            content: '';
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 4px;
-            height: 100%;
-            transition: all 0.3s ease;
-        }
+        .tag-button:hover { border-color: var(--c); }
+        .tag-button.active { border-color: var(--c); box-shadow: 0 0 16px color-mix(in srgb, var(--c) 45%, transparent); background: color-mix(in srgb, var(--c) 14%, var(--bg-tertiary)); }
 
-        .tag-button:hover {
-            transform: translateX(4px);
-            border-color: currentColor;
-            box-shadow: var(--shadow-md);
+        .tag-button .key {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 0 5px;
+            flex-shrink: 0;
         }
+        .tag-button .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
-        .tag-button.active {
-            border-color: currentColor;
-            box-shadow: 0 0 20px currentColor;
-            transform: scale(1.03);
-        }
-
-        .tag-button.active::before {
-            width: 100%;
-            opacity: 0.15;
-        }
-
-        .tag-PER {
-            color: var(--accent-gold);
-        }
-        .tag-PER::before {
-            background: var(--accent-gold);
-        }
-
-        .tag-ORG {
-            color: var(--accent-purple);
-        }
-        .tag-ORG::before {
-            background: var(--accent-purple);
-        }
-
-        .tag-LOC {
-            color: var(--accent-cyan);
-        }
-        .tag-LOC::before {
-            background: var(--accent-cyan);
-        }
-
-        .tag-MISC {
-            color: var(--accent-rose);
-        }
-        .tag-MISC::before {
-            background: var(--accent-rose);
-        }
-
-        .tag-icon {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 1rem;
-            font-weight: 500;
-        }
-
-        .controls {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-        }
-
-        .control-button {
+        /* ---------- Text ---------- */
+        .text-display {
             background: var(--bg-tertiary);
-            border: 2px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 1rem;
             border-radius: 8px;
+            padding: 2rem;
+            margin: 1.5rem 0 1rem;
+            border-left: 4px solid var(--accent-cyan);
+        }
+
+        .record-meta {
+            font-family: var(--mono);
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            word-break: break-all;
+        }
+
+        .text-content {
+            font-size: 1.3rem;
+            line-height: 2.3;
+            color: var(--text-primary);
+            user-select: none;
+            -webkit-user-select: none;
+            word-wrap: break-word;
+        }
+
+        .word {
+            display: inline-block;
+            padding: 0 3px;
             cursor: pointer;
-            font-family: 'Crimson Pro', serif;
-            font-size: 1.1rem;
+            border-radius: 3px;
+            transition: background 0.15s;
+            line-height: 1.6;
+        }
+        .word:hover { background: rgba(78, 205, 196, 0.15); }
+        .word.selected {
+            background: var(--text-primary);
+            color: var(--bg-primary);
             font-weight: 600;
-            transition: all 0.3s ease;
-            text-transform: uppercase;
+        }
+
+        .ent {
+            --c: var(--accent-cyan);
+            display: inline-block;
+            background: var(--c);
+            color: var(--bg-primary);
+            padding: 0 6px;
+            margin: 0 2px;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            line-height: 1.6;
+            box-shadow: 0 2px 8px color-mix(in srgb, var(--c) 30%, transparent);
+        }
+        .ent:hover { opacity: 0.75; text-decoration: line-through; }
+        .ent-label {
+            font-family: var(--mono);
+            font-size: 0.6rem;
+            font-weight: 500;
+            margin-left: 6px;
+            padding: 0 4px;
+            border-radius: 3px;
+            background: rgba(10, 14, 26, 0.18);
+            vertical-align: middle;
             letter-spacing: 0.05em;
         }
+        .empty { color: var(--text-muted); font-style: italic; }
 
-        .control-button:hover {
-            background: var(--accent-cyan);
-            border-color: var(--accent-cyan);
-            color: var(--bg-primary);
-            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
-            transform: translateY(-2px);
-        }
-
-        .control-button.secondary {
-            background: transparent;
-        }
-
-        .control-button.secondary:hover {
-            background: var(--accent-rose);
-            border-color: var(--accent-rose);
-        }
-
-        .stats {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 1rem;
-        }
-
-        .stat-item {
-            background: var(--bg-tertiary);
-            padding: 1rem;
-            border-radius: 8px;
-            border-left: 3px solid;
-        }
-
-        .stat-item.stat-PER {
-            border-left-color: var(--accent-gold);
-        }
-
-        .stat-item.stat-ORG {
-            border-left-color: var(--accent-purple);
-        }
-
-        .stat-item.stat-LOC {
-            border-left-color: var(--accent-cyan);
-        }
-
-        .stat-item.stat-MISC {
-            border-left-color: var(--accent-rose);
-        }
-
-        .stat-value {
-            font-size: 2rem;
-            font-weight: 700;
-            line-height: 1;
-            margin-bottom: 0.25rem;
-        }
-
-        .stat-label {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.75rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-        }
-
-        .annotations-list {
-            max-height: 300px;
-            overflow-y: auto;
+        .selection-bar {
+            min-height: 2.6rem;
             display: flex;
-            flex-direction: column;
-            gap: 0.5rem;
+            align-items: center;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.95rem;
+            color: var(--text-secondary);
+            margin-bottom: 1rem;
         }
+        .selection-bar strong { color: var(--text-primary); }
 
-        .annotations-list::-webkit-scrollbar {
-            width: 8px;
-        }
+        /* ---------- Controls ---------- */
+        .controls { display: flex; flex-direction: column; gap: 0.9rem; }
+        .row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+        .row .btn { flex: 1; }
+        .goto { display: flex; align-items: center; gap: 0.5rem; font-family: var(--mono); font-size: 0.85rem; color: var(--text-muted); }
+        .goto input { width: 90px; }
 
-        .annotations-list::-webkit-scrollbar-track {
+        /* ---------- Sidebar ---------- */
+        .sidebar { display: flex; flex-direction: column; gap: 1.5rem; }
+
+        .help { color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6; }
+        .help p { margin-bottom: 0.6rem; }
+        .help p:last-child { margin-bottom: 0; }
+
+        .stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem; }
+        .stat-item {
+            --c: var(--accent-cyan);
             background: var(--bg-tertiary);
-            border-radius: 4px;
+            padding: 0.8rem 1rem;
+            border-radius: 8px;
+            border-left: 3px solid var(--c);
+            min-width: 0;
+        }
+        .stat-item.wide { grid-column: 1 / -1; --c: var(--text-muted); }
+        .stat-value { font-size: 1.8rem; font-weight: 700; line-height: 1; margin-bottom: 0.25rem; }
+        .stat-label {
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: var(--text-muted);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
         }
 
-        .annotations-list::-webkit-scrollbar-thumb {
-            background: var(--border-color);
-            border-radius: 4px;
-        }
-
-        .annotations-list::-webkit-scrollbar-thumb:hover {
-            background: var(--accent-cyan);
-        }
+        .annotations-list { max-height: 340px; overflow-y: auto; display: flex; flex-direction: column; gap: 0.5rem; }
+        .annotations-list:empty::after { content: 'No annotations on this record yet.'; color: var(--text-muted); font-size: 0.9rem; }
 
         .annotation-item {
+            --c: var(--accent-cyan);
             background: var(--bg-tertiary);
-            padding: 0.75rem;
+            padding: 0.6rem 0.75rem;
             border-radius: 6px;
             display: flex;
-            justify-content: space-between;
             align-items: center;
-            border-left: 3px solid;
-            animation: slideIn 0.3s ease-out;
+            gap: 0.5rem;
+            border-left: 3px solid var(--c);
         }
-
-        @keyframes slideIn {
-            from {
-                opacity: 0;
-                transform: translateX(-10px);
-            }
-            to {
-                opacity: 1;
-                transform: translateX(0);
-            }
-        }
-
-        .annotation-item.item-PER {
-            border-left-color: var(--accent-gold);
-        }
-
-        .annotation-item.item-ORG {
-            border-left-color: var(--accent-purple);
-        }
-
-        .annotation-item.item-LOC {
-            border-left-color: var(--accent-cyan);
-        }
-
-        .annotation-item.item-MISC {
-            border-left-color: var(--accent-rose);
-        }
-
-        .annotation-text {
-            font-weight: 600;
-            flex: 1;
-        }
-
+        .annotation-item.unmatched { --c: var(--accent-warn); background: rgba(244, 208, 63, 0.07); }
+        .annotation-text { font-weight: 600; flex: 1; min-width: 0; overflow-wrap: anywhere; }
+        .annotation-sub { display: block; font-weight: 400; font-size: 0.8rem; color: var(--text-muted); }
         .annotation-tag {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.75rem;
-            padding: 0.25rem 0.5rem;
+            font-family: var(--mono);
+            font-size: 0.72rem;
+            padding: 0.2rem 0.5rem;
             border-radius: 4px;
-            background: rgba(255, 255, 255, 0.1);
-            margin: 0 0.5rem;
+            background: rgba(255, 255, 255, 0.08);
+            color: var(--c);
+            white-space: nowrap;
         }
-
         .remove-btn {
             background: transparent;
             border: none;
             color: var(--accent-rose);
             cursor: pointer;
             font-size: 1.2rem;
-            padding: 0.25rem;
+            padding: 0 0.25rem;
             opacity: 0.6;
-            transition: opacity 0.2s;
         }
+        .remove-btn:hover { opacity: 1; }
 
-        .remove-btn:hover {
-            opacity: 1;
-        }
-
-        .nav-buttons {
-            display: flex;
-            gap: 1rem;
-        }
-
-        .nav-button {
-            flex: 1;
-            background: var(--bg-tertiary);
-            border: 2px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.75rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.9rem;
-            font-weight: 500;
-            transition: all 0.3s ease;
-        }
-
-        .nav-button:hover:not(:disabled) {
-            background: var(--accent-cyan);
-            border-color: var(--accent-cyan);
-            color: var(--bg-primary);
-        }
-
-        .nav-button:disabled {
-            opacity: 0.3;
-            cursor: not-allowed;
-        }
-
-        .record-info {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.85rem;
-            color: var(--text-muted);
-            text-align: center;
-            padding: 0.75rem;
-            background: var(--bg-tertiary);
-            border-radius: 6px;
-        }
-
-        .file-upload-section {
-            background: var(--bg-secondary);
-            border: 2px dashed var(--border-color);
-            border-radius: 12px;
-            padding: 1.5rem;
-            margin-bottom: 2rem;
-            text-align: center;
-            transition: all 0.3s ease;
-        }
-
-        .file-upload-section:hover {
-            border-color: var(--accent-cyan);
-            background: var(--bg-tertiary);
-        }
-
-        .file-upload-section.drag-over {
-            border-color: var(--accent-cyan);
-            background: rgba(78, 205, 196, 0.1);
-            transform: scale(1.02);
-        }
-
-        .upload-label {
-            font-family: 'IBM Plex Mono', monospace;
-            font-size: 0.85rem;
-            text-transform: uppercase;
-            letter-spacing: 0.1em;
-            color: var(--text-muted);
-            margin-bottom: 1rem;
-            display: block;
-        }
-
-        .upload-button {
-            background: var(--bg-tertiary);
-            border: 2px solid var(--border-color);
-            color: var(--text-primary);
-            padding: 0.75rem 1.5rem;
-            border-radius: 8px;
-            cursor: pointer;
-            font-family: 'Crimson Pro', serif;
-            font-size: 1rem;
-            font-weight: 600;
-            transition: all 0.3s ease;
-            display: inline-block;
-        }
-
-        .upload-button:hover {
-            background: var(--accent-cyan);
-            border-color: var(--accent-cyan);
-            color: var(--bg-primary);
-            transform: translateY(-2px);
-            box-shadow: 0 4px 20px rgba(78, 205, 196, 0.4);
-        }
-
-        #fileInput {
-            display: none;
-        }
-
-        .file-info {
-            margin-top: 1rem;
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .file-info.loaded {
-            color: var(--accent-cyan);
-            font-weight: 600;
-        }
-            .main-grid {
-                grid-template-columns: 1fr;
-            }
-            
-            h1 {
-                font-size: 2.5rem;
-            }
+        @media (max-width: 1024px) {
+            .main-grid { grid-template-columns: minmax(0, 1fr); }
+            .setup { grid-template-columns: 1fr; }
+            h1 { font-size: 2.5rem; }
+            .container { padding: 2rem 1rem; }
+            .annotation-panel { padding: 1.25rem; }
+            .text-display { padding: 1.25rem; }
         }
     </style>
 </head>
@@ -733,93 +446,81 @@
 
         <div class="main-grid">
             <div class="annotation-panel">
-                <div class="file-upload-section" id="uploadSection">
-                    <div class="upload-label">Load Annotations</div>
-                    <label for="fileInput" class="upload-button">
-                        📁 Choose JSON File
-                    </label>
-                    <input type="file" id="fileInput" accept=".json">
-                    <div class="file-info" id="fileInfo">
-                        Drop a JSON file here or click to browse
+                <div class="setup">
+                    <div class="setup-box">
+                        <span class="step">1 · Your labels</span>
+                        <div class="label-input-row">
+                            <input type="text" id="labelsInput" placeholder="e.g. OBJ, PLACE, TIME" aria-label="Labels, comma separated" autocomplete="off" spellcheck="false">
+                            <button class="btn" id="applyLabelsBtn">Set</button>
+                        </div>
+                        <div class="hint">Comma-separated. Keys <kbd>1</kbd>–<kbd>9</kbd> follow this order. You can also share a link like <code>?labels=OBJ,PLACE,TIME</code>.</div>
+                    </div>
+
+                    <div class="setup-box">
+                        <span class="step">2 · Load data</span>
+                        <div class="drop-zone" id="dropZone">
+                            <label for="fileInput" class="btn">📁 Choose file</label>
+                            <input type="file" id="fileInput" accept=".csv,.tsv,.txt,.json,.jsonl,text/csv,application/json,text/plain">
+                            <div class="hint" id="fileInfo">CSV, TSV, JSON, JSONL or TXT (one sentence per line). Or drop a file here.</div>
+                        </div>
+                        <div class="column-row" id="columnRow">
+                            <label>Text <select id="textColSel"></select></label>
+                            <label>Existing labels <select id="entColSel"></select></label>
+                        </div>
                     </div>
                 </div>
 
-                <div class="card" style="margin-bottom: 1.5rem;">
-                    <div class="card-title">Select Entity Type</div>
-                    <div class="entity-tags">
-                        <button class="tag-button tag-PER" data-tag="PER">
-                            <span class="tag-icon">👤</span>
-                            <span>Person</span>
-                        </button>
-                        <button class="tag-button tag-ORG" data-tag="ORG">
-                            <span class="tag-icon">🏢</span>
-                            <span>Organization</span>
-                        </button>
-                        <button class="tag-button tag-LOC" data-tag="LOC">
-                            <span class="tag-icon">📍</span>
-                            <span>Location</span>
-                        </button>
-                        <button class="tag-button tag-MISC" data-tag="MISC">
-                            <span class="tag-icon">✦</span>
-                            <span>Miscellaneous</span>
-                        </button>
-                    </div>
-                </div>
+                <div id="notices"></div>
+
+                <div class="card-title">3 · Tag</div>
+                <div class="entity-tags" id="labelButtons"></div>
 
                 <div class="text-display">
+                    <div class="record-meta" id="recordMeta"></div>
                     <div class="text-content" id="textContent"></div>
                 </div>
 
+                <div class="selection-bar" id="selectionBar"></div>
+
                 <div class="controls">
-                    <button class="control-button" id="applyTagBtn" style="display: none; background: var(--accent-cyan); border-color: var(--accent-cyan); color: var(--bg-primary);">
-                        Apply Tag (or press Enter)
-                    </button>
-                    <div class="nav-buttons">
-                        <button class="nav-button" id="prevBtn">← Previous</button>
-                        <button class="nav-button" id="nextBtn">Next →</button>
+                    <div class="row">
+                        <button class="btn" id="prevBtn">← Previous</button>
+                        <div class="goto">
+                            <input type="number" id="gotoInput" min="1" value="1" aria-label="Go to record">
+                            <span id="recordTotal">of 1</span>
+                        </div>
+                        <button class="btn" id="nextBtn">Next →</button>
                     </div>
-                    <div class="record-info" id="recordInfo">Record 1 of 6</div>
-                    <button class="control-button" id="exportBtn">Export Annotations</button>
-                    <button class="control-button secondary" id="clearBtn">Clear Current</button>
+                    <div class="row">
+                        <button class="btn primary" id="exportJsonBtn">Export JSON</button>
+                        <button class="btn primary" id="exportCsvBtn">Export CSV</button>
+                    </div>
+                    <div class="row">
+                        <button class="btn" id="undoBtn" disabled>↶ Undo</button>
+                        <button class="btn danger" id="clearBtn">Clear current</button>
+                    </div>
                 </div>
             </div>
 
             <div class="sidebar">
                 <div class="card">
-                    <div class="card-title">How to Annotate</div>
-                    <div style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.6;">
-                        <p style="margin-bottom: 0.75rem;"><strong>1.</strong> Click an entity type above the text</p>
-                        <p style="margin-bottom: 0.75rem;"><strong>2.</strong> Click word(s) in text to select</p>
-                        <p style="margin-bottom: 0.75rem;"><strong>3.</strong> Click "Apply Tag" or press <code style="background: var(--bg-tertiary); padding: 2px 6px; border-radius: 3px;">Enter</code></p>
-                        <p style="margin-bottom: 0.75rem;"><strong>Remove:</strong> Click tagged word to remove</p>
-                        <p style="margin: 0; font-size: 0.85rem; color: var(--text-muted);">Words must be contiguous (next to each other)</p>
+                    <div class="card-title">How to annotate</div>
+                    <div class="help">
+                        <p><strong>1.</strong> Click a word. Click neighbouring words (or <kbd>Shift</kbd>+click) to grow the selection.</p>
+                        <p><strong>2.</strong> Click a label or press its number key to tag it.</p>
+                        <p><strong>Remove:</strong> click a tagged span. <kbd>Ctrl</kbd>/<kbd>⌘</kbd>+<kbd>Z</kbd> undoes.</p>
+                        <p><strong>Keys:</strong> <kbd>←</kbd> <kbd>→</kbd> move between records, <kbd>Esc</kbd> clears the selection. Pick a label first and <kbd>Enter</kbd> applies it.</p>
+                        <p style="font-size:0.85rem;color:var(--text-muted)">Work is saved in this browser automatically. Export to keep a copy.</p>
                     </div>
                 </div>
 
                 <div class="card">
                     <div class="card-title">Statistics</div>
-                    <div class="stats">
-                        <div class="stat-item stat-PER">
-                            <div class="stat-value" id="statPER">0</div>
-                            <div class="stat-label">Person</div>
-                        </div>
-                        <div class="stat-item stat-ORG">
-                            <div class="stat-value" id="statORG">0</div>
-                            <div class="stat-label">Organization</div>
-                        </div>
-                        <div class="stat-item stat-LOC">
-                            <div class="stat-value" id="statLOC">0</div>
-                            <div class="stat-label">Location</div>
-                        </div>
-                        <div class="stat-item stat-MISC">
-                            <div class="stat-value" id="statMISC">0</div>
-                            <div class="stat-label">Miscellaneous</div>
-                        </div>
-                    </div>
+                    <div class="stats" id="stats"></div>
                 </div>
 
                 <div class="card">
-                    <div class="card-title">Current Annotations</div>
+                    <div class="card-title">Current annotations</div>
                     <div class="annotations-list" id="annotationsList"></div>
                 </div>
             </div>
@@ -827,460 +528,923 @@
     </div>
 
     <script>
-        // Sample data from the uploaded image
-        const data = [
-            {
-                hash: "96ce0c2dc",
-                text: "hey facebook set my status uh to available",
-                entities: [['facebook', 'ORG']]
-            },
-            {
-                hash: "f3d12b16c",
-                text: "send text message to wolfgang hey uncle wolfga",
-                entities: [['wolfgang', 'PER'], ['wolfga', 'PER']]
-            },
-            {
-                hash: "9859c9abt",
-                text: "text john i am sorry about your loss",
-                entities: [['john', 'PER']]
-            },
-            {
-                hash: "8c0b3790c",
-                text: "send a text message to caroleen",
-                entities: [['caroleen', 'PER']]
-            },
-            {
-                hash: "0d00dd3d",
-                text: "hey facebook turn on notification for google",
-                entities: [['facebook', 'ORG'], ['google', 'ORG']]
-            },
-            {
-                hash: "cb20684c",
-                text: "i can tag the place in my instagram stories show",
-                entities: [['instagram', 'ORG']]
-            }
+    (() => {
+        'use strict';
+
+        // ---------- Constants ----------
+        const PALETTE = ['#f4d03f', '#4ecdc4', '#a78bfa', '#ff6b9d', '#7bd88f', '#ff9f5a', '#6cb6ff', '#e879f9', '#d4e157', '#d7b98e'];
+        const DEFAULT_LABELS = ['PER', 'ORG', 'LOC', 'MISC'];
+        const SESSION_KEY = 'labelner:session:v2';
+        const LABELS_KEY = 'labelner:labels:v2';
+        const SAMPLE_NAME = 'sample data';
+        const TEXT_KEYS = ['text', 'sentence', 'utterance', 'transcript', 'transcription', 'sentence_text', 'normalized_text', 'content', 'query'];
+        const ID_KEYS = ['hash', 'id', 'uid', 'utt_id', 'utterance_id', 'slurp_id', 'recording_id', 'key'];
+        const ENT_KEYS = ['spans', 'entities', 'labels', 'annotations', 'ner'];
+        const ALNUM = /[\p{L}\p{M}\p{N}]/u;
+        const EDGE_PUNCT = /^[^\p{L}\p{M}\p{N}]+|[^\p{L}\p{M}\p{N}]+$/gu;
+
+        const SAMPLE = [
+            { hash: '96ce0c2dc', text: 'hey facebook set my status uh to available', entities: [['facebook', 'ORG']] },
+            { hash: 'f3d12b16c', text: 'send text message to wolfgang hey uncle wolfga', entities: [['wolfgang', 'PER'], ['wolfga', 'PER']] },
+            { hash: '9859c9abt', text: 'text john i am sorry about your loss', entities: [['john', 'PER']] },
+            { hash: '8c0b3790c', text: 'send a text message to caroleen', entities: [['caroleen', 'PER']] },
+            { hash: '0d00dd3d', text: 'hey facebook turn on notification for google', entities: [['facebook', 'ORG'], ['google', 'ORG']] },
+            { hash: 'cb20684c', text: 'i can tag the place in my instagram stories show', entities: [['instagram', 'ORG']] }
         ];
 
-        let currentIndex = 0;
-        let selectedWords = [];
-        let selectedTag = null;
-        let wordAnnotations = {}; // Maps record index -> word index -> tag
+        // ---------- State ----------
+        let labels = [];
+        let records = [];   // { raw, text, tokens, spans: [{start, end, label}], unmatched: [{text, label}] }
+        let source = { name: SAMPLE_NAME, type: 'json', columns: [], textCol: 'text', idCol: 'hash', entCol: 'entities' };
+        let index = 0;
+        let selection = [];
+        let activeLabel = null;
+        let undoStack = [];
+        let autosaveOk = true;
+        let saveTimer = null;
+        let savedThisLoad = false;
 
-        const textContent = document.getElementById('textContent');
-        const annotationsList = document.getElementById('annotationsList');
-        const tagButtons = document.querySelectorAll('.tag-button');
-        const prevBtn = document.getElementById('prevBtn');
-        const nextBtn = document.getElementById('nextBtn');
-        const exportBtn = document.getElementById('exportBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const recordInfo = document.getElementById('recordInfo');
-        const fileInput = document.getElementById('fileInput');
-        const uploadSection = document.getElementById('uploadSection');
-        const fileInfo = document.getElementById('fileInfo');
-        const applyTagBtn = document.getElementById('applyTagBtn');
+        const $ = id => document.getElementById(id);
+        const el = {
+            labelsInput: $('labelsInput'), applyLabelsBtn: $('applyLabelsBtn'),
+            fileInput: $('fileInput'), dropZone: $('dropZone'), fileInfo: $('fileInfo'),
+            columnRow: $('columnRow'), textColSel: $('textColSel'), entColSel: $('entColSel'),
+            notices: $('notices'), labelButtons: $('labelButtons'),
+            recordMeta: $('recordMeta'), textContent: $('textContent'), selectionBar: $('selectionBar'),
+            prevBtn: $('prevBtn'), nextBtn: $('nextBtn'), gotoInput: $('gotoInput'), recordTotal: $('recordTotal'),
+            exportJsonBtn: $('exportJsonBtn'), exportCsvBtn: $('exportCsvBtn'),
+            undoBtn: $('undoBtn'), clearBtn: $('clearBtn'),
+            stats: $('stats'), annotationsList: $('annotationsList')
+        };
 
-        // Apply tag button click
-        applyTagBtn.addEventListener('click', applyTag);
+        // ---------- Small helpers ----------
+        const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const norm = w => w.toLowerCase().replace(EDGE_PUNCT, '');
+        const range = (a, b) => Array.from({ length: b - a + 1 }, (_, k) => a + k);
+        const colorOf = label => PALETTE[Math.max(0, labels.indexOf(label)) % PALETTE.length];
+        const current = () => records[index];
 
-        // File upload handlers
-        fileInput.addEventListener('change', handleFileSelect);
-        
-        uploadSection.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            uploadSection.classList.add('drag-over');
-        });
-
-        uploadSection.addEventListener('dragleave', () => {
-            uploadSection.classList.remove('drag-over');
-        });
-
-        uploadSection.addEventListener('drop', (e) => {
-            e.preventDefault();
-            uploadSection.classList.remove('drag-over');
-            const file = e.dataTransfer.files[0];
-            if (file && file.type === 'application/json') {
-                loadJSONFile(file);
-            } else {
-                alert('Please upload a valid JSON file');
-            }
-        });
-
-        function handleFileSelect(e) {
-            const file = e.target.files[0];
-            if (file) {
-                loadJSONFile(file);
-            }
+        function tokenize(text) {
+            const out = [];
+            const re = /\S+/g;
+            let m;
+            while ((m = re.exec(text))) out.push({ s: m.index, e: m.index + m[0].length, t: m[0] });
+            return out;
         }
 
-        function loadJSONFile(file) {
-            const reader = new FileReader();
-            reader.onload = (e) => {
-                try {
-                    const jsonData = JSON.parse(e.target.result);
-                    
-                    // Validate JSON structure
-                    if (!Array.isArray(jsonData) || jsonData.length === 0) {
-                        throw new Error('Invalid JSON format. Expected an array of records.');
-                    }
+        function parseLabels(str) {
+            const seen = new Set();
+            const out = [];
+            String(str || '').split(/[,\n]/).forEach(raw => {
+                const l = raw.trim();
+                if (l && !seen.has(l.toLowerCase())) { seen.add(l.toLowerCase()); out.push(l); }
+            });
+            return out;
+        }
 
-                    // Load the data
-                    data.length = 0;
-                    data.push(...jsonData);
-                    
-                    // Re-initialize annotations
-                    currentIndex = 0;
-                    selectedWords = [];
-                    selectedTag = null;
-                    wordAnnotations = {};
-                    initializeAnnotations();
-                    renderText();
-                    
-                    fileInfo.textContent = `✓ Loaded ${data.length} records from ${file.name}`;
-                    fileInfo.classList.add('loaded');
-                    
-                    setTimeout(() => {
-                        fileInfo.classList.remove('loaded');
-                        fileInfo.textContent = 'Drop a JSON file here or click to browse';
-                    }, 3000);
-                } catch (error) {
-                    alert('Error loading JSON file: ' + error.message);
-                    console.error(error);
+        // Returns the existing spelling of a label, adding it if new.
+        function canonicalLabel(name) {
+            const n = String(name == null ? '' : name).trim();
+            if (!n) return null;
+            const hit = labels.find(l => l.toLowerCase() === n.toLowerCase());
+            if (hit) return hit;
+            labels.push(n);
+            return n;
+        }
+
+        // ---------- Notices ----------
+        function notify(kind, html, actions = [], { timeout = 0 } = {}) {
+            const div = document.createElement('div');
+            div.className = `notice ${kind}`;
+            div.innerHTML = `<span class="msg">${html}</span>`;
+            actions.forEach(([label, fn]) => {
+                const b = document.createElement('button');
+                b.className = 'btn small';
+                b.textContent = label;
+                b.addEventListener('click', () => { div.remove(); fn(); });
+                div.appendChild(b);
+            });
+            const x = document.createElement('button');
+            x.className = 'close';
+            x.setAttribute('aria-label', 'Dismiss');
+            x.textContent = '×';
+            x.addEventListener('click', () => div.remove());
+            div.appendChild(x);
+            el.notices.appendChild(div);
+            if (timeout) setTimeout(() => div.remove(), timeout);
+            return div;
+        }
+
+        // ---------- Parsing input files ----------
+        function parseCSV(text, delim) {
+            const rows = [];
+            let row = [], field = '', inQ = false;
+            for (let i = 0; i < text.length; i++) {
+                const c = text[i];
+                if (inQ) {
+                    if (c === '"') {
+                        if (text[i + 1] === '"') { field += '"'; i++; } else inQ = false;
+                    } else field += c;
+                } else if (c === '"' && field === '') inQ = true;
+                else if (c === delim) { row.push(field); field = ''; }
+                else if (c === '\n' || c === '\r') {
+                    if (c === '\r' && text[i + 1] === '\n') i++;
+                    row.push(field); rows.push(row); row = []; field = '';
+                } else field += c;
+            }
+            if (field !== '' || row.length) { row.push(field); rows.push(row); }
+            return rows.filter(r => r.some(v => v.trim() !== ''));
+        }
+
+        function detectDelimiter(text, ext) {
+            if (ext === 'tsv') return '\t';
+            const first = text.split(/\r?\n/, 1)[0] || '';
+            const counts = [',', '\t', ';', '|'].map(d => [d, first.split(d).length - 1]);
+            counts.sort((a, b) => b[1] - a[1]);
+            return counts[0][1] > 0 ? counts[0][0] : ',';
+        }
+
+        // One sentence per line. Only a fully quoted line is unquoted.
+        function lineRows(text) {
+            return text.split(/\r\n|\r|\n/).filter(l => l.trim()).map(l => {
+                const q = /^"((?:[^"]|"")*)"$/.exec(l);
+                return [q ? q[1].replace(/""/g, '"') : l];
+            });
+        }
+
+        function parseDelimited(text, ext, { asLines = false } = {}) {
+            const delim = detectDelimiter(text, ext);
+            let rows = parseCSV(text, delim);
+            if (!rows.length) throw new Error('The file is empty.');
+            let header = rows[0].map(h => h.trim());
+            const known = header.some(h => [...TEXT_KEYS, ...ID_KEYS, ...ENT_KEYS].includes(h.toLowerCase()));
+            const firstLine = text.split(/\r\n|\r|\n/).find(l => l.trim()) || '';
+            // One column: no delimiter on the first line, or an unrecognised "header" whose rows don't line up with it.
+            const oneColumn = asLines || !firstLine.includes(delim) ||
+                (!known && rows.some(r => r.length !== header.length));
+            let body;
+            if (oneColumn) {
+                const first = firstLine.trim().replace(/^"|"$/g, '').toLowerCase();
+                if (!asLines && TEXT_KEYS.includes(first)) {
+                    header = [first];
+                    // '\0' never occurs, so quoting is honoured and nothing is split.
+                    body = parseCSV(text, '\0').slice(1);
+                } else {
+                    header = ['text'];
+                    body = lineRows(text);
+                }
+            } else {
+                body = rows.slice(1);
+            }
+            const seen = {};
+            header = header.map((h, i) => {
+                let name = h || `column_${i + 1}`;
+                if (seen[name]) name = `${name}_${++seen[name]}`; else seen[name] = 1;
+                return name;
+            });
+            let overflow = 0;
+            const out = body.map(r => {
+                const o = Object.fromEntries(header.map((h, i) => [h, r[i] == null ? '' : r[i]]));
+                const extra = r.slice(header.length);
+                if (extra.some(v => v !== '')) { o.extra_fields = extra.join(delim); overflow++; }
+                return o;
+            });
+            const columns = overflow ? [...header, 'extra_fields'] : header;
+            // Without a recognised column name, the first line may really be a sentence.
+            const guessedHeader = !oneColumn && !header.some(h => TEXT_KEYS.includes(h.toLowerCase()));
+            return { columns, rows: out, overflow, guessedHeader };
+        }
+
+        function parseJSONRecords(text) {
+            let items;
+            try {
+                const parsed = JSON.parse(text);
+                if (Array.isArray(parsed)) items = parsed;
+                else if (parsed && typeof parsed === 'object') items = Object.values(parsed).find(Array.isArray);
+            } catch (_) {
+                // JSON Lines
+                items = text.split(/\r?\n/).filter(l => l.trim()).map((l, i) => {
+                    try { return JSON.parse(l); } catch (e) { throw new Error(`Line ${i + 1} is not valid JSON.`); }
+                });
+            }
+            if (!Array.isArray(items) || !items.length) throw new Error('Expected a list of records.');
+            const rows = items.map(it => (typeof it === 'string' ? { text: it } : (it && typeof it === 'object' ? it : { text: String(it) })));
+            const columns = [];
+            rows.slice(0, 200).forEach(r => Object.keys(r).forEach(k => { if (!columns.includes(k)) columns.push(k); }));
+            return { columns, rows };
+        }
+
+        function guessColumn(columns, keys) {
+            for (const k of keys) {
+                const hit = columns.find(c => c.trim().toLowerCase() === k);
+                if (hit) return hit;
+            }
+            return null;
+        }
+
+        function longestColumn(rows, columns) {
+            let best = null, bestLen = -1;
+            columns.forEach(c => {
+                const sample = rows.slice(0, 100);
+                const avg = sample.reduce((s, r) => s + (typeof r[c] === 'string' ? r[c].length : 0), 0) / (sample.length || 1);
+                if (avg > bestLen) { bestLen = avg; best = c; }
+            });
+            return best;
+        }
+
+        // Accepts [[text, label]], [[start, end, label]], [{text,label}], [{start,end,label}], or a JSON string of these.
+        function parseEntityField(v) {
+            if (v == null || v === '') return [];
+            if (typeof v === 'string') {
+                try { v = JSON.parse(v); } catch (_) { return []; }
+            }
+            if (!Array.isArray(v)) return [];
+            return v.map(item => {
+                if (Array.isArray(item)) {
+                    if (typeof item[0] === 'number' && typeof item[1] === 'number') return { start: item[0], end: item[1], label: item[2] };
+                    return { text: item[0], label: item[1] };
+                }
+                if (item && typeof item === 'object') {
+                    return {
+                        text: item.text ?? item.word ?? item.value ?? item.span,
+                        label: item.label ?? item.tag ?? item.type ?? item.entity_group ?? item.entity,
+                        start: item.start ?? item.start_char,
+                        end: item.end ?? item.end_char
+                    };
+                }
+                return null;
+            }).filter(e => e && e.label != null && String(e.label).trim() !== '');
+        }
+
+        // True when nothing would be lost by replacing this value with a list of spans.
+        function isEntityValue(v) {
+            if (v == null || v === '') return true;
+            if (typeof v === 'string') {
+                try { v = JSON.parse(v); } catch (_) { return false; }
+            }
+            return Array.isArray(v) && parseEntityField(v).length === v.length &&
+                parseEntityField(v).every(e => e.text != null || (Number.isInteger(e.start) && Number.isInteger(e.end)));
+        }
+
+        // ---------- Matching entities to tokens ----------
+        function charRangeToTokens(rec, s, e) {
+            let a = -1, b = -1;
+            rec.tokens.forEach((t, i) => { if (t.e > s && t.s < e) { if (a < 0) a = i; b = i; } });
+            return a < 0 ? null : [a, b];
+        }
+
+        // Like charRangeToTokens, but rejects matches that cut through a word.
+        function cleanCharMatch(rec, s, e) {
+            const r = charRangeToTokens(rec, s, e);
+            if (!r) return null;
+            const pre = rec.text.slice(rec.tokens[r[0]].s, s);
+            const post = rec.text.slice(e, rec.tokens[r[1]].e);
+            return ALNUM.test(pre) || ALNUM.test(post) ? null : r;
+        }
+
+        const rangeUsed = (r, used) => range(r[0], r[1]).some(i => used.has(i));
+
+        function findTokens(rec, entText, used) {
+            const target = tokenize(entText).map(t => norm(t.t)).filter(Boolean);
+            if (!target.length) return null;
+            const toks = rec.tokens.map(t => norm(t.t));
+            for (let i = 0; i + target.length <= toks.length; i++) {
+                let ok = true;
+                for (let j = 0; j < target.length; j++) {
+                    if (toks[i + j] !== target[j] || used.has(i + j)) { ok = false; break; }
+                }
+                if (ok) return [i, i + target.length - 1];
+            }
+            const hay = rec.text.toLowerCase();
+            const needle = entText.trim().toLowerCase();
+            if (!needle) return null;
+            for (let p = hay.indexOf(needle); p !== -1; p = hay.indexOf(needle, p + 1)) {
+                const r = cleanCharMatch(rec, p, p + needle.length);
+                if (r && !rangeUsed(r, used)) return r;
+            }
+            return null;
+        }
+
+        function placeEntities(rec, ents) {
+            const used = new Set();
+            ents.forEach(ent => {
+                const label = canonicalLabel(ent.label);
+                if (!label) return;
+                let r = null;
+                if (Number.isInteger(ent.start) && Number.isInteger(ent.end) && ent.end > ent.start) {
+                    r = charRangeToTokens(rec, ent.start, ent.end);
+                    if (r && !cleanCharMatch(rec, ent.start, ent.end)) rec.widened++;
+                }
+                if (!r && ent.text != null) r = findTokens(rec, String(ent.text), used);
+                if (r && !rangeUsed(r, used)) {
+                    rec.spans.push({ start: r[0], end: r[1], label });
+                    range(r[0], r[1]).forEach(i => used.add(i));
+                } else {
+                    const text = ent.text != null ? String(ent.text) : (Number.isInteger(ent.start) ? rec.text.slice(ent.start, ent.end) : '');
+                    rec.unmatched.push({ text, label });
+                }
+            });
+            rec.spans.sort((a, b) => a.start - b.start);
+        }
+
+        function buildRecords(rows, meta) {
+            return rows.map(raw => {
+                const v = raw[meta.textCol];
+                const text = v == null ? '' : (typeof v === 'string' ? v : String(v));
+                const rec = { raw, text, tokens: tokenize(text), spans: [], unmatched: [], widened: 0 };
+                const ents = [
+                    ...(meta.entCol ? parseEntityField(raw[meta.entCol]) : []),
+                    ...parseEntityField(raw.unmatched_entities)
+                ];
+                placeEntities(rec, ents);
+                return rec;
+            });
+        }
+
+        // ---------- Loading ----------
+        function hasAnnotations() {
+            return records.some(r => r.spans.length || r.unmatched.length);
+        }
+
+        function loadParsed({ columns, rows, overflow = 0, guessedHeader = false }, name, type, { quiet = false, reread = null } = {}) {
+            if (!rows.length) throw new Error('No records found.');
+            const textCol = guessColumn(columns, TEXT_KEYS) || longestColumn(rows, columns);
+            if (!textCol) throw new Error('Could not find a text column.');
+            const meta = {
+                name, type, columns,
+                textCol,
+                idCol: guessColumn(columns, ID_KEYS),
+                entCol: guessColumn(columns.filter(c => c !== textCol), ENT_KEYS)
+            };
+
+            const labelsBefore = labels.slice();
+            let recs;
+            try { recs = buildRecords(rows, meta); }
+            catch (err) { labels = labelsBefore; throw err; }
+
+            records = recs;
+            source = meta;
+            index = 0;
+            selection = [];
+            undoStack = [];
+            autosaveOk = true;
+            savedThisLoad = false;
+
+            const added = labels.filter(l => !labelsBefore.includes(l));
+            if (added.length) saveLabels();
+            renderColumns();
+            renderLabels();
+            renderAll();
+            save();
+
+            if (quiet) return;
+            const matched = records.reduce((s, r) => s + r.spans.length, 0);
+            const unmatched = records.reduce((s, r) => s + r.unmatched.length, 0);
+            let msg = `Loaded <strong>${records.length}</strong> records from <strong>${esc(name)}</strong> (text column: <code>${esc(textCol)}</code>`;
+            msg += meta.entCol ? `, ${matched} existing labels from <code>${esc(meta.entCol)}</code>).` : ').';
+            notify('info', msg, [], { timeout: 8000 });
+            if (added.length) notify('info', `Added labels found in the file: <strong>${added.map(esc).join(', ')}</strong>.`);
+            const widened = records.reduce((s, r) => s + r.widened, 0);
+            if (widened) notify('warn', `${widened} existing span${widened > 1 ? 's' : ''} started or ended inside a word and ${widened > 1 ? 'were' : 'was'} widened to whole words.`);
+            const unreadable = [...new Set([meta.entCol, 'entities', 'spans', 'unmatched_entities'])]
+                .filter(c => c && rows.some(r => !isEntityValue(r[c])));
+            if (unreadable.length) notify('warn', `Some values in <code>${unreadable.map(esc).join(', ')}</code> are not readable entity lists (expected JSON). The export keeps the original values.`);
+            if (overflow) notify('warn', `${overflow} row${overflow > 1 ? 's have' : ' has'} more cells than the header. The extra cells are kept in <code>extra_fields</code>; check that the text isn’t cut off.`);
+            if (guessedHeader && reread) notify('warn', 'The first line was read as column names. If it is a sentence, read the file line by line.', [['Read line by line', reread]]);
+            if (unmatched) notify('warn', `${unmatched} existing label${unmatched > 1 ? 's' : ''} could not be matched to the text. They're flagged in yellow under Current annotations and kept in the export as <code>unmatched_entities</code>.`);
+        }
+
+        function handleFile(file) {
+            const ext = (file.name.split('.').pop() || '').toLowerCase();
+            if (!['csv', 'tsv', 'txt', 'json', 'jsonl'].includes(ext)) {
+                notify('error', `Unsupported file type <code>.${esc(ext)}</code>. Use CSV, TSV, JSON, JSONL or TXT.`);
+                return;
+            }
+            if (hasAnnotations() && source.name !== SAMPLE_NAME &&
+                !confirm('Loading a new file replaces your current annotations. Export first if you need them.\n\nContinue?')) return;
+
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const text = String(reader.result).replace(/^\uFEFF/, '');
+                    let parsed, type;
+                    if (ext === 'json' || ext === 'jsonl') { parsed = parseJSONRecords(text); type = 'json'; }
+                    else if (ext === 'txt') {
+                        const rows = text.split(/\r?\n/).filter(l => l.trim()).map(l => ({ text: l.trim() }));
+                        parsed = { columns: ['text'], rows }; type = 'txt';
+                    } else { parsed = parseDelimited(text, ext); type = 'csv'; }
+                    const reread = type !== 'csv' ? null : () => loadParsed(parseDelimited(text, ext, { asLines: true }), file.name, type);
+                    loadParsed(parsed, file.name, type, { reread });
+                } catch (err) {
+                    console.error(err);
+                    notify('error', `Could not load <strong>${esc(file.name)}</strong>: ${esc(err.message)}`);
                 }
             };
+            reader.onerror = () => notify('error', 'The file could not be read.');
             reader.readAsText(file);
         }
 
-        // Initialize word-level annotations from pre-annotated data
-        function initializeAnnotations() {
-            data.forEach((item, recordIdx) => {
-                wordAnnotations[recordIdx] = {};
-                const words = item.text.split(' ').map(w => w.replace(/[.,!?;:]$/, '').toLowerCase());
-                
-                item.entities.forEach(([entityText, tag]) => {
-                    const entityWords = entityText.toLowerCase().split(' ');
-                    
-                    // Find where this entity starts in the text
-                    for (let i = 0; i <= words.length - entityWords.length; i++) {
-                        let match = true;
-                        for (let j = 0; j < entityWords.length; j++) {
-                            if (words[i + j] !== entityWords[j]) {
-                                match = false;
-                                break;
-                            }
-                        }
-                        if (match) {
-                            // Tag all words in this entity
-                            for (let j = 0; j < entityWords.length; j++) {
-                                wordAnnotations[recordIdx][i + j] = tag;
-                            }
-                            break;
-                        }
-                    }
-                });
+        function rebuildWithColumns(textCol, entCol) {
+            if (hasAnnotations() && !confirm('Changing columns re-reads the file and discards annotations made so far. Continue?')) {
+                renderColumns();
+                return;
+            }
+            const rows = records.map(r => r.raw);
+            const meta = { ...source, textCol, entCol: entCol || null };
+            const labelsBefore = labels.slice();
+            records = buildRecords(rows, meta);
+            source = meta;
+            index = 0; selection = []; undoStack = [];
+            if (labels.length !== labelsBefore.length) saveLabels();
+            renderLabels(); renderAll(); save();
+        }
+
+        // ---------- Labels ----------
+        function setLabels(list) {
+            if (!list.length) { notify('error', 'Enter at least one label.'); return; }
+            if (source.name === SAMPLE_NAME) {
+                // The sample's pre-filled tags shouldn't force old labels to stay.
+                labels = list.slice();
+                activeLabel = null;
+                saveLabels();
+                loadSample();
+                return;
+            }
+            const lower = new Map(list.map(l => [l.toLowerCase(), l]));
+            const kept = [];
+            const rename = (l) => {
+                const hit = lower.get(l.toLowerCase());
+                if (hit) return hit;
+                if (!kept.includes(l)) kept.push(l);
+                return l;
+            };
+            records.forEach(r => {
+                r.spans.forEach(s => { s.label = rename(s.label); });
+                r.unmatched.forEach(u => { u.label = rename(u.label); });
             });
+            labels = [...list, ...kept];
+            if (activeLabel && !labels.includes(activeLabel)) activeLabel = null;
+            if (kept.length) notify('warn', `Kept <strong>${kept.map(esc).join(', ')}</strong> because existing annotations use ${kept.length > 1 ? 'them' : 'it'}. Remove those annotations first to drop ${kept.length > 1 ? 'these labels' : 'this label'}.`);
+            saveLabels();
+            renderLabels();
+            renderAll();
+            save();
+        }
+
+        function saveLabels() {
+            try { localStorage.setItem(LABELS_KEY, JSON.stringify(labels)); } catch (_) { /* ignore */ }
+        }
+
+        function loadSavedLabels() {
+            try {
+                const v = JSON.parse(localStorage.getItem(LABELS_KEY));
+                return Array.isArray(v) && v.length ? v : null;
+            } catch (_) { return null; }
+        }
+
+        // ---------- Editing ----------
+        function pushUndo() {
+            const r = current();
+            undoStack.push({ index, spans: r.spans.map(s => ({ ...s })), unmatched: r.unmatched.map(u => ({ ...u })) });
+            if (undoStack.length > 300) undoStack.shift();
+        }
+
+        function undo() {
+            const u = undoStack.pop();
+            if (!u || !records[u.index]) return;
+            index = u.index;
+            records[index].spans = u.spans;
+            records[index].unmatched = u.unmatched;
+            selection = [];
+            renderAll();
+            save();
+        }
+
+        function applyLabel(label) {
+            if (!selection.length || !label) return;
+            const rec = current();
+            const a = selection[0], b = selection[selection.length - 1];
+            pushUndo();
+            rec.spans = rec.spans.filter(s => s.end < a || s.start > b);
+            rec.spans.push({ start: a, end: b, label });
+            rec.spans.sort((x, y) => x.start - y.start);
+            selection = [];
+            renderAll();
+            save();
+        }
+
+        function removeSpan(k) {
+            const rec = current();
+            if (!rec.spans[k]) return;
+            pushUndo();
+            rec.spans.splice(k, 1);
+            renderAll();
+            save();
+        }
+
+        function removeUnmatched(k) {
+            const rec = current();
+            if (!rec.unmatched[k]) return;
+            pushUndo();
+            rec.unmatched.splice(k, 1);
+            renderAll();
+            save();
+        }
+
+        function onLabelChosen(label) {
+            if (selection.length) { applyLabel(label); return; }
+            activeLabel = activeLabel === label ? null : label;
+            renderLabels();
+            renderSelectionBar();
+        }
+
+        function nextSelection(sel, i, shift) {
+            if (!sel.length) return [i];
+            const lo = sel[0], hi = sel[sel.length - 1];
+            if (sel.includes(i)) {
+                if (sel.length === 1) return [];
+                if (i === lo) return sel.slice(1);
+                if (i === hi) return sel.slice(0, -1);
+                return [i];
+            }
+            if (i === lo - 1) return [i, ...sel];
+            if (i === hi + 1) return [...sel, i];
+            if (shift) {
+                const a = Math.min(i, lo), b = Math.max(i, hi);
+                if (!current().spans.some(s => s.end >= a && s.start <= b)) return range(a, b);
+            }
+            return [i];
+        }
+
+        function go(i) {
+            if (!records.length) return;
+            const next = Math.max(0, Math.min(records.length - 1, i));
+            if (next === index) { renderNav(); return; }
+            index = next;
+            selection = [];
+            renderAll();
+            save();
+        }
+
+        // ---------- Rendering ----------
+        function renderLabels() {
+            el.labelsInput.value = labels.join(', ');
+            el.labelButtons.innerHTML = labels.map((l, i) => `
+                <button class="tag-button${activeLabel === l ? ' active' : ''}" data-label="${i}" style="--c:${colorOf(l)}" title="${esc(l)}">
+                    ${i < 9 ? `<span class="key">${i + 1}</span>` : ''}<span class="name">${esc(l)}</span>
+                </button>`).join('');
+        }
+
+        function renderColumns() {
+            const show = source.type === 'csv' || source.type === 'json';
+            el.columnRow.classList.toggle('visible', show && source.name !== SAMPLE_NAME);
+            if (!show) return;
+            const opts = (sel, withNone) => (withNone ? `<option value="">(none)</option>` : '') +
+                source.columns.map(c => `<option value="${esc(c)}"${c === sel ? ' selected' : ''}>${esc(c)}</option>`).join('');
+            el.textColSel.innerHTML = opts(source.textCol, false);
+            el.entColSel.innerHTML = opts(source.entCol, true);
+            el.entColSel.value = source.entCol || '';
         }
 
         function renderText() {
-            const words = data[currentIndex].text.split(' ');
-            textContent.innerHTML = words.map((word, idx) => {
-                const tag = wordAnnotations[currentIndex][idx];
-                const taggedClass = tag ? `tagged-${tag}` : '';
-                const selectedClass = selectedWords.includes(idx) ? 'selected' : '';
-                return `<span class="word ${taggedClass} ${selectedClass}" data-idx="${idx}">${word}</span>`;
-            }).join(' ');
+            const rec = current();
+            if (!rec) { el.textContent.innerHTML = '<span class="empty">No records loaded.</span>'; el.recordMeta.textContent = ''; return; }
+            const id = source.idCol ? rec.raw[source.idCol] : null;
+            el.recordMeta.textContent = id != null && id !== '' ? `${source.idCol}: ${id}` : `record ${index + 1}`;
 
-            // Add click handlers - remove old listeners first
-            const wordElements = document.querySelectorAll('.word');
-            wordElements.forEach(word => {
-                // Clone and replace to remove old listeners
-                const newWord = word.cloneNode(true);
-                word.parentNode.replaceChild(newWord, word);
-            });
-            
-            // Add new listeners
-            document.querySelectorAll('.word').forEach(word => {
-                word.addEventListener('click', handleWordClick);
-            });
-
-            updateAnnotationsList();
-            updateStats();
-            updateNavigation();
-        }
-
-        function handleWordClick(e) {
-            e.preventDefault();
-            e.stopPropagation();
-            
-            const idx = parseInt(this.dataset.idx);
-            const currentTag = wordAnnotations[currentIndex][idx];
-
-            console.log('Word clicked:', idx, 'Current tag:', currentTag, 'Selected tag:', selectedTag);
-
-            // If word already has a tag, clicking it removes the tag
-            if (currentTag) {
-                if (confirm(`Remove ${currentTag} tag from this word?`)) {
-                    delete wordAnnotations[currentIndex][idx];
-                    renderText();
-                }
-                return;
-            }
-
-            // If no tag selected, prompt user
-            if (!selectedTag) {
-                alert('Please select an entity type first (Person, Organization, Location, or Miscellaneous)!');
-                return;
-            }
-
-            // Toggle selection for multi-word entities
-            if (selectedWords.includes(idx)) {
-                selectedWords = selectedWords.filter(i => i !== idx);
-            } else {
-                selectedWords.push(idx);
-                selectedWords.sort((a, b) => a - b);
-            }
-
-            console.log('Selected words:', selectedWords);
-
-            // Check if selected words are contiguous
-            if (selectedWords.length > 1) {
-                const isContiguous = selectedWords.every((val, i, arr) => 
-                    i === 0 || val === arr[i - 1] + 1
-                );
-
-                if (!isContiguous) {
-                    alert('Please select contiguous words only!');
-                    selectedWords = [];
-                    renderText();
-                    return;
-                }
-            }
-
-            // Render to show selection
-            renderText();
-            
-            // Show apply button if words are selected
-            if (selectedWords.length > 0) {
-                applyTagBtn.style.display = 'block';
-                applyTagBtn.textContent = `Apply ${selectedTag} to ${selectedWords.length} word${selectedWords.length > 1 ? 's' : ''} (or press Enter)`;
-            }
-        }
-
-        // Apply tag to selected words
-        function applyTag() {
-            if (selectedWords.length === 0) {
-                alert('Please select at least one word first!');
-                return;
-            }
-            
-            if (!selectedTag) {
-                alert('Please select an entity type first!');
-                return;
-            }
-
-            console.log('Applying tag:', selectedTag, 'to words:', selectedWords);
-
-            selectedWords.forEach(idx => {
-                wordAnnotations[currentIndex][idx] = selectedTag;
-            });
-
-            selectedWords = [];
-            applyTagBtn.style.display = 'none';
-            renderText();
-            
-            // Keep the tag selected for next annotation
-            // selectedTag = null;
-            // tagButtons.forEach(btn => btn.classList.remove('active'));
-        }
-
-        function updateAnnotationsList() {
-            const annotations = getAnnotationsForCurrentRecord();
-            annotationsList.innerHTML = annotations.map((ann, idx) => `
-                <div class="annotation-item item-${ann.tag}">
-                    <span class="annotation-text">${ann.text}</span>
-                    <span class="annotation-tag">${ann.tag}</span>
-                    <button class="remove-btn" onclick="removeAnnotation(${ann.startIdx}, ${ann.endIdx})">×</button>
-                </div>
-            `).join('');
-        }
-
-        function getAnnotationsForCurrentRecord() {
-            const words = data[currentIndex].text.split(' ');
-            const annotations = [];
+            const byStart = new Map(rec.spans.map((s, k) => [s.start, k]));
+            const parts = [];
             let i = 0;
-
-            while (i < words.length) {
-                if (wordAnnotations[currentIndex][i]) {
-                    const tag = wordAnnotations[currentIndex][i];
-                    const startIdx = i;
-                    const entityWords = [];
-
-                    // Collect contiguous words with the same tag
-                    while (i < words.length && wordAnnotations[currentIndex][i] === tag) {
-                        entityWords.push(words[i].replace(/[.,!?;:]$/, ''));
-                        i++;
-                    }
-
-                    annotations.push({
-                        text: entityWords.join(' '),
-                        tag: tag,
-                        startIdx: startIdx,
-                        endIdx: i - 1
-                    });
+            while (i < rec.tokens.length) {
+                if (byStart.has(i)) {
+                    const k = byStart.get(i), s = rec.spans[k];
+                    const words = rec.tokens.slice(s.start, s.end + 1).map(t => esc(t.t)).join(' ');
+                    parts.push(`<span class="ent" data-span="${k}" style="--c:${colorOf(s.label)}" title="Click to remove">${words}<span class="ent-label">${esc(s.label)}</span></span>`);
+                    i = s.end + 1;
                 } else {
+                    parts.push(`<span class="word${selection.includes(i) ? ' selected' : ''}" data-i="${i}">${esc(rec.tokens[i].t)}</span>`);
                     i++;
                 }
             }
-
-            return annotations;
+            el.textContent.innerHTML = parts.join(' ') || '<span class="empty">(empty text)</span>';
         }
 
-        function removeAnnotation(startIdx, endIdx) {
-            for (let i = startIdx; i <= endIdx; i++) {
-                delete wordAnnotations[currentIndex][i];
+        function renderSelectionBar() {
+            const rec = current();
+            if (!rec || !selection.length) {
+                el.selectionBar.innerHTML = activeLabel
+                    ? `Label <strong style="color:${colorOf(activeLabel)}">${esc(activeLabel)}</strong> is ready. Select words, then press <kbd>Enter</kbd>.`
+                    : '<span style="color:var(--text-muted)">Click a word to start a selection.</span>';
+                return;
             }
-            renderText();
+            const a = selection[0], b = selection[selection.length - 1];
+            const txt = rec.text.slice(rec.tokens[a].s, rec.tokens[b].e);
+            const keys = labels.length > 1 ? `1–${Math.min(9, labels.length)}` : '1';
+            let html = `Selected <strong>“${esc(txt)}”</strong>. Press <kbd>${keys}</kbd> or click a label.`;
+            if (activeLabel) html += ` <button class="btn small primary" id="applyActiveBtn">Apply ${esc(activeLabel)} (Enter)</button>`;
+            el.selectionBar.innerHTML = html;
+            const btn = $('applyActiveBtn');
+            if (btn) btn.addEventListener('click', () => applyLabel(activeLabel));
         }
 
-        function updateStats() {
-            const stats = { PER: 0, ORG: 0, LOC: 0, MISC: 0 };
-            
-            Object.keys(wordAnnotations).forEach(recordIdx => {
-                const recordAnnotations = getAnnotationsForRecord(parseInt(recordIdx));
-                recordAnnotations.forEach(ann => {
-                    stats[ann.tag] = (stats[ann.tag] || 0) + 1;
+        function renderList() {
+            const rec = current();
+            if (!rec) { el.annotationsList.innerHTML = ''; return; }
+            const items = rec.spans.map((s, k) => {
+                const c = spanChars(rec, s);
+                return `<div class="annotation-item" style="--c:${colorOf(s.label)}">
+                    <span class="annotation-text">${esc(c.text)}</span>
+                    <span class="annotation-tag">${esc(s.label)}</span>
+                    <button class="remove-btn" data-remove-span="${k}" aria-label="Remove">×</button>
+                </div>`;
+            });
+            rec.unmatched.forEach((u, k) => {
+                items.push(`<div class="annotation-item unmatched">
+                    <span class="annotation-text">⚠ ${esc(u.text || '(no text)')}<span class="annotation-sub">Not found in the text. Tag it by hand, then discard this.</span></span>
+                    <span class="annotation-tag">${esc(u.label)}</span>
+                    <button class="remove-btn" data-remove-unmatched="${k}" aria-label="Discard">×</button>
+                </div>`);
+            });
+            el.annotationsList.innerHTML = items.join('');
+        }
+
+        function renderStats() {
+            const counts = Object.fromEntries(labels.map(l => [l, 0]));
+            let done = 0;
+            records.forEach(r => {
+                if (r.spans.length) done++;
+                r.spans.forEach(s => { counts[s.label] = (counts[s.label] || 0) + 1; });
+            });
+            el.stats.innerHTML = labels.map(l => `
+                <div class="stat-item" style="--c:${colorOf(l)}">
+                    <div class="stat-value">${counts[l] || 0}</div>
+                    <div class="stat-label" title="${esc(l)}">${esc(l)}</div>
+                </div>`).join('') + `
+                <div class="stat-item wide">
+                    <div class="stat-value">${done} / ${records.length}</div>
+                    <div class="stat-label">Records with at least one label</div>
+                </div>`;
+        }
+
+        function renderNav() {
+            el.prevBtn.disabled = index <= 0;
+            el.nextBtn.disabled = index >= records.length - 1;
+            el.gotoInput.max = String(records.length);
+            el.gotoInput.value = String(index + 1);
+            el.recordTotal.textContent = `of ${records.length}`;
+            el.undoBtn.disabled = !undoStack.length;
+        }
+
+        function renderAll() {
+            renderText();
+            renderSelectionBar();
+            renderList();
+            renderStats();
+            renderNav();
+        }
+
+        // ---------- Export ----------
+        function spanChars(rec, s) {
+            let a = rec.tokens[s.start].s, b = rec.tokens[s.end].e;
+            const t = rec.text;
+            while (b > a && /[.,!?;:"”’)\]}।॥]/.test(t[b - 1])) {
+                // Keep the final dot of abbreviations like "a.m." or "U.S."
+                if (t[b - 1] === '.' && t.slice(a, b - 1).includes('.')) break;
+                b--;
+            }
+            while (a < b && /["“‘(\[{]/.test(t[a])) a++;
+            return { start: a, end: b, text: t.slice(a, b) };
+        }
+
+        function exportRows() {
+            const entCol = source.entCol;
+            // A column such as "labels" may hold something else entirely (e.g. intents).
+            const writeEntCol = entCol && !['entities', 'spans', 'unmatched_entities'].includes(entCol) &&
+                records.every(r => isEntityValue(r.raw[entCol]));
+            return records.map(rec => {
+                const ents = rec.spans.map(s => ({ ...spanChars(rec, s), label: s.label }));
+                const out = { ...rec.raw };
+                const pairs = ents.map(e => [e.text, e.label]);
+                ['entities', 'spans', 'unmatched_entities'].forEach(k => {
+                    if (!isEntityValue(rec.raw[k])) out[`${k}_original`] = rec.raw[k];
                 });
+                out.entities = pairs;
+                if (writeEntCol) out[entCol] = pairs;
+                out.spans = ents;
+                if (rec.unmatched.length) out.unmatched_entities = rec.unmatched.map(u => [u.text, u.label]);
+                else delete out.unmatched_entities;
+                return out;
             });
-
-            document.getElementById('statPER').textContent = stats.PER;
-            document.getElementById('statORG').textContent = stats.ORG;
-            document.getElementById('statLOC').textContent = stats.LOC;
-            document.getElementById('statMISC').textContent = stats.MISC;
         }
 
-        function getAnnotationsForRecord(recordIdx) {
-            const words = data[recordIdx].text.split(' ');
-            const annotations = [];
-            let i = 0;
-
-            while (i < words.length) {
-                if (wordAnnotations[recordIdx][i]) {
-                    const tag = wordAnnotations[recordIdx][i];
-                    const entityWords = [];
-
-                    while (i < words.length && wordAnnotations[recordIdx][i] === tag) {
-                        entityWords.push(words[i].replace(/[.,!?;:]$/, ''));
-                        i++;
-                    }
-
-                    annotations.push({
-                        text: entityWords.join(' '),
-                        tag: tag
-                    });
-                } else {
-                    i++;
-                }
-            }
-
-            return annotations;
+        function baseName() {
+            if (source.name === SAMPLE_NAME) return 'ner_annotations';
+            return source.name.replace(/\.[^.]+$/, '') + '_annotated';
         }
 
-        function updateNavigation() {
-            prevBtn.disabled = currentIndex === 0;
-            nextBtn.disabled = currentIndex === data.length - 1;
-            recordInfo.textContent = `Record ${currentIndex + 1} of ${data.length}`;
-        }
-
-        tagButtons.forEach(btn => {
-            btn.addEventListener('click', () => {
-                const wasActive = btn.classList.contains('active');
-                tagButtons.forEach(b => b.classList.remove('active'));
-                
-                if (wasActive) {
-                    selectedTag = null;
-                } else {
-                    btn.classList.add('active');
-                    selectedTag = btn.dataset.tag;
-                }
-            });
-        });
-
-        // Add keyboard shortcut to apply tag
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter' && selectedWords.length > 0 && selectedTag) {
-                applyTag();
-            } else if (e.key === 'Escape') {
-                selectedWords = [];
-                selectedTag = null;
-                tagButtons.forEach(btn => btn.classList.remove('active'));
-                renderText();
-            }
-        });
-
-        prevBtn.addEventListener('click', () => {
-            if (currentIndex > 0) {
-                currentIndex--;
-                selectedWords = [];
-                selectedTag = null;
-                tagButtons.forEach(btn => btn.classList.remove('active'));
-                renderText();
-            }
-        });
-
-        nextBtn.addEventListener('click', () => {
-            if (currentIndex < data.length - 1) {
-                currentIndex++;
-                selectedWords = [];
-                selectedTag = null;
-                tagButtons.forEach(btn => btn.classList.remove('active'));
-                renderText();
-            }
-        });
-
-        clearBtn.addEventListener('click', () => {
-            if (confirm('Clear all annotations for this record?')) {
-                wordAnnotations[currentIndex] = {};
-                selectedWords = [];
-                selectedTag = null;
-                tagButtons.forEach(btn => btn.classList.remove('active'));
-                renderText();
-            }
-        });
-
-        exportBtn.addEventListener('click', () => {
-            const output = data.map((item, idx) => {
-                const annotations = getAnnotationsForRecord(idx);
-                return {
-                    hash: item.hash,
-                    text: item.text,
-                    entities: annotations.map(a => [a.text, a.tag])
-                };
-            });
-
-            const timestamp = new Date().toISOString().replace(/[:.]/g, '-').slice(0, -5);
-            const blob = new Blob([JSON.stringify(output, null, 2)], { type: 'application/json' });
+        function download(content, name, type) {
+            const blob = new Blob([content], { type });
             const url = URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
-            a.download = `ner_annotations_${timestamp}.json`;
+            a.download = name;
+            document.body.appendChild(a);
             a.click();
-            URL.revokeObjectURL(url);
-            
-            // Show feedback
-            const originalText = exportBtn.textContent;
-            exportBtn.textContent = '✓ Exported!';
-            exportBtn.style.background = 'var(--accent-cyan)';
-            exportBtn.style.color = 'var(--bg-primary)';
-            
-            setTimeout(() => {
-                exportBtn.textContent = originalText;
-                exportBtn.style.background = '';
-                exportBtn.style.color = '';
-            }, 2000);
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(url), 1000);
+        }
+
+        function flash(btn, text) {
+            const orig = btn.textContent;
+            btn.textContent = text;
+            setTimeout(() => { btn.textContent = orig; }, 1500);
+        }
+
+        function exportJSON() {
+            download(JSON.stringify(exportRows(), null, 2), `${baseName()}.json`, 'application/json');
+            flash(el.exportJsonBtn, '✓ Exported');
+        }
+
+        function exportCSV() {
+            const rows = exportRows();
+            const cols = source.type === 'csv' ? source.columns.slice() : [];
+            rows.forEach(r => Object.keys(r).forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+            const cell = v => {
+                if (v == null) return '';
+                const s = typeof v === 'object' ? JSON.stringify(v) : String(v);
+                return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+            };
+            const lines = [cols.map(cell).join(','), ...rows.map(r => cols.map(c => cell(r[c])).join(','))];
+            download('\uFEFF' + lines.join('\r\n'), `${baseName()}.csv`, 'text/csv;charset=utf-8');
+            flash(el.exportCsvBtn, '✓ Exported');
+        }
+
+        // ---------- Autosave ----------
+        function writeSession() {
+            saveTimer = null;
+            if (!autosaveOk) return;
+            const payload = {
+                v: 2, labels, source, index,
+                records: records.map(r => ({ raw: r.raw, spans: r.spans, unmatched: r.unmatched }))
+            };
+            try {
+                localStorage.setItem(SESSION_KEY, JSON.stringify(payload));
+                savedThisLoad = true;
+            } catch (err) {
+                autosaveOk = false;
+                // Don't leave a previous file's session to be restored in place of this one.
+                if (!savedThisLoad) try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* ignore */ }
+                notify('warn', 'This file is too large to autosave in the browser. Export regularly so you don’t lose work.');
+            }
+        }
+
+        function save() {
+            if (!autosaveOk) return;
+            clearTimeout(saveTimer);
+            saveTimer = setTimeout(writeSession, 300);
+        }
+
+        function flushSave() {
+            if (saveTimer) { clearTimeout(saveTimer); writeSession(); }
+        }
+        window.addEventListener('pagehide', flushSave);
+        document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') flushSave(); });
+
+        function restore() {
+            try {
+                const p = JSON.parse(localStorage.getItem(SESSION_KEY));
+                if (!p || p.v !== 2 || !Array.isArray(p.records) || !p.records.length) return false;
+                labels = Array.isArray(p.labels) && p.labels.length ? p.labels : DEFAULT_LABELS.slice();
+                source = p.source;
+                records = p.records.map(r => {
+                    const v = r.raw[source.textCol];
+                    const text = v == null ? '' : String(v);
+                    const tokens = tokenize(text);
+                    const spans = (r.spans || []).filter(s => s.start >= 0 && s.end < tokens.length && s.start <= s.end);
+                    spans.forEach(s => canonicalLabel(s.label));
+                    (r.unmatched || []).forEach(u => canonicalLabel(u.label));
+                    return { raw: r.raw, text, tokens, spans, unmatched: r.unmatched || [] };
+                });
+                index = Math.max(0, Math.min(records.length - 1, p.index || 0));
+                savedThisLoad = true;
+                return true;
+            } catch (_) { return false; }
+        }
+
+        function startOver() {
+            try { localStorage.removeItem(SESSION_KEY); } catch (_) { /* ignore */ }
+            loadSample();
+        }
+
+        function loadSample() {
+            const useEntities = ['PER', 'ORG'].every(l => labels.includes(l));
+            const rows = SAMPLE.map(r => (useEntities ? { ...r } : { hash: r.hash, text: r.text }));
+            loadParsed({ columns: ['hash', 'text', 'entities'], rows }, SAMPLE_NAME, 'json', { quiet: true });
+        }
+
+        // ---------- Events ----------
+        el.applyLabelsBtn.addEventListener('click', () => setLabels(parseLabels(el.labelsInput.value)));
+        el.labelsInput.addEventListener('keydown', e => {
+            if (e.key === 'Enter') { e.preventDefault(); setLabels(parseLabels(el.labelsInput.value)); el.labelsInput.blur(); }
         });
 
-        // Initialize
-        initializeAnnotations();
-        renderText();
+        el.labelButtons.addEventListener('click', e => {
+            const b = e.target.closest('.tag-button');
+            if (b) onLabelChosen(labels[+b.dataset.label]);
+        });
+
+        el.textContent.addEventListener('click', e => {
+            const ent = e.target.closest('.ent');
+            if (ent) { removeSpan(+ent.dataset.span); return; }
+            const w = e.target.closest('.word');
+            if (!w) return;
+            selection = nextSelection(selection, +w.dataset.i, e.shiftKey);
+            renderText();
+            renderSelectionBar();
+        });
+
+        el.annotationsList.addEventListener('click', e => {
+            const b = e.target.closest('.remove-btn');
+            if (!b) return;
+            if (b.dataset.removeSpan != null) removeSpan(+b.dataset.removeSpan);
+            else if (b.dataset.removeUnmatched != null) removeUnmatched(+b.dataset.removeUnmatched);
+        });
+
+        el.fileInput.addEventListener('change', e => {
+            const f = e.target.files[0];
+            if (f) handleFile(f);
+            el.fileInput.value = '';
+        });
+        el.dropZone.addEventListener('dragover', e => { e.preventDefault(); el.dropZone.classList.add('drag-over'); });
+        el.dropZone.addEventListener('dragleave', () => el.dropZone.classList.remove('drag-over'));
+        el.dropZone.addEventListener('drop', e => {
+            e.preventDefault();
+            el.dropZone.classList.remove('drag-over');
+            const f = e.dataTransfer.files[0];
+            if (f) handleFile(f);
+        });
+
+        el.textColSel.addEventListener('change', () => rebuildWithColumns(el.textColSel.value, el.entColSel.value));
+        el.entColSel.addEventListener('change', () => rebuildWithColumns(el.textColSel.value, el.entColSel.value));
+
+        el.prevBtn.addEventListener('click', () => go(index - 1));
+        el.nextBtn.addEventListener('click', () => go(index + 1));
+        el.gotoInput.addEventListener('change', () => go((parseInt(el.gotoInput.value, 10) || 1) - 1));
+        el.gotoInput.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); el.gotoInput.blur(); go((parseInt(el.gotoInput.value, 10) || 1) - 1); } });
+
+        el.exportJsonBtn.addEventListener('click', exportJSON);
+        el.exportCsvBtn.addEventListener('click', exportCSV);
+        el.undoBtn.addEventListener('click', undo);
+        el.clearBtn.addEventListener('click', () => {
+            const rec = current();
+            if (!rec || (!rec.spans.length && !rec.unmatched.length)) return;
+            pushUndo();
+            rec.spans = [];
+            rec.unmatched = [];
+            selection = [];
+            renderAll();
+            save();
+        });
+
+        document.addEventListener('keydown', e => {
+            const tag = e.target.tagName;
+            if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); undo(); return; }
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (/^[1-9]$/.test(e.key)) {
+                const l = labels[+e.key - 1];
+                if (l) { e.preventDefault(); onLabelChosen(l); }
+            } else if (e.key === 'Enter') {
+                if (selection.length && activeLabel) { e.preventDefault(); applyLabel(activeLabel); }
+            } else if (e.key === 'Escape') {
+                selection = [];
+                renderText();
+                renderSelectionBar();
+            } else if (e.key === 'ArrowRight') {
+                go(index + 1);
+            } else if (e.key === 'ArrowLeft') {
+                go(index - 1);
+            }
+        });
+
+        // ---------- Init ----------
+        (function init() {
+            const urlLabels = parseLabels(new URLSearchParams(location.search).get('labels'));
+            if (restore()) {
+                renderColumns();
+                renderLabels();
+                renderAll();
+                if (urlLabels.length) setLabels(urlLabels);
+                if (source.name !== SAMPLE_NAME) {
+                    notify('info', `Restored your last session: <strong>${esc(source.name)}</strong> (${records.length} records, at record ${index + 1}).`,
+                        [['Start over', () => { if (confirm('Discard the saved session? Export first if you need it.')) startOver(); }]]);
+                }
+            } else {
+                labels = urlLabels.length ? urlLabels : (loadSavedLabels() || DEFAULT_LABELS.slice());
+                loadSample();
+            }
+        })();
+    })();
     </script>
 </body>
 </html>
