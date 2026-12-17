@@ -4,7 +4,7 @@ A single-page, browser-only tool for span labelling (NER-style). Nothing is uplo
 
 ## Quick start
 
-1. Open the page and type your labels, comma-separated (e.g. `OBJ, PLACE, TIME`), then press **Set**.
+1. Open the page, press **Labels**, type your labels comma-separated (e.g. `OBJ, PLACE, TIME`), then press **Set**.
    You can also share a preset link: `…/LabelNER/?labels=OBJ,PLACE,TIME`
 2. Load a file (CSV, TSV, JSON, JSONL or TXT).
 3. Click a word, extend the selection by clicking neighbouring words (or Shift+click), then press the label's number key or click the label.
